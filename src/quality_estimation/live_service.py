@@ -21,8 +21,6 @@ from common.bridge import sha256_file,git_head
 from .camera_udp import jpeg_size, utc
 from .image_io import decoded_pixel_sha256
 from .label_acquisition import PlannedLabelHistory
-from .roi10 import reduce_heads
-from .selected_region_features import extract_selected_features
 from .shadow_worker import PersistentReviewScorer
 
 
@@ -105,10 +103,7 @@ class LiveGPScorer:
         rgb=cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB)
         tensor=torch.from_numpy(image[None]).to(self.scorer.device)
         drive,mark=self.scorer.perception.model(tensor)
-        drivable=drive.argmax(1).cpu().numpy()[0]
-        probabilities=mark.float().softmax(1).cpu().numpy()[0]
-        features=extract_selected_features(rgb,reduce_heads(drivable,probabilities,geometry),
-            self.review.profile,self.scorer.columns,marking_probability=probabilities)[None]
+        features = self.scorer.features(tensor, drive, mark, [dict(rgb=rgb, geometry=geometry)])
         x=self.scorer.take(features,self.review.columns)
         env=self.scorer.take(features,self.review.environment.columns)
         pred={k:v[0].tolist()for k,v in self.review.predict(x,env).items()}
@@ -122,7 +117,7 @@ class LiveGPScorer:
         acquisition['session_id']=session_id
         self.pending[(session_id,source_id)]=quality.copy()
         while len(self.pending)>64:self.pending.popitem(last=False)
-        mask=probabilities.argmax(0)[12:372].astype(np.uint8)
+        mask=mark.float().softmax(1).argmax(1)[0,12:372].byte().cpu().numpy()
         ok,encoded=cv2.imencode('.png',mask,[cv2.IMWRITE_PNG_COMPRESSION,1])
         if not ok:raise RuntimeError('cannot encode debug model-output mask')
         import hashlib

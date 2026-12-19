@@ -1,0 +1,192 @@
+{
+  "identity": {
+    "schema_version": "ml-perception-identity-1",
+    "kind": "adaptation",
+    "checkpoint_sha256": "b4257ffacbfbfd9a2018bb82c72f9a97902f388aeab68c45cecb3abf054f2308",
+    "initial_checkpoint_sha256": "a26311b3af4e92880f632509eff3c81defc1b95135f5b463c7a08e5b6e23d24b",
+    "target_policy_sha256": "21521b2b87962bdfdc8c616221826616f4691431689088a2b33c960bb85f75e7",
+    "adaptation_run_sha256": "b24dcb6f5ac471226b1e798e78bb3695913315a1811aa1d00ba3200523ae9d8a"
+  },
+  "fit": 1912,
+  "calibration": 1000,
+  "fit_rule": {
+    "kind": "native_quota",
+    "count": 512,
+    "replace": false,
+    "quota": 12
+  },
+  "reserve_seed": 261219,
+  "members_sha256": "8f53054314a6b4daf8103351055775d72c016062b7f5e7505dfe8b7a62764d64",
+  "calibration_scope": "Disjoint roads from GP fit. Existing diagnostics only. No new drive.",
+  "choice": "Single pass shared GP22 recipe with model-specific fitting, whole-frame lane IoU and three spatial error targets",
+  "appearance": "FAISS NumpyEmeans photometric8, K=5, seed 301202, 20 epochs. Frozen nearest center assignment.",
+  "held": {
+    "n": 540,
+    "defined": 540,
+    "mae": 0.03986344251299427,
+    "rmse": 0.055225268611417716,
+    "coverage": 0.9037037037037037,
+    "width": 0.20162914753072825,
+    "critical": 20,
+    "triggered": 33,
+    "found": 11,
+    "budget5": {
+      "n": 27,
+      "found": 11,
+      "near_off_rank_found": 8
+    },
+    "budget20": {
+      "n": 108,
+      "found": 16,
+      "near_off_rank_found": 18
+    },
+    "mae_below_25": 0.08096296546104775,
+    "below_25": 1
+  },
+  "confirmation": {
+    "n": 2160,
+    "defined": 2160,
+    "mae": 0.05549919323613987,
+    "rmse": 0.07172028929206897,
+    "coverage": 0.875462962962963,
+    "width": 0.21332248483119393,
+    "critical": 210,
+    "triggered": 546,
+    "found": 140,
+    "budget5": {
+      "n": 108,
+      "found": 54,
+      "near_off_rank_found": 55
+    },
+    "budget20": {
+      "n": 432,
+      "found": 129,
+      "near_off_rank_found": 132
+    },
+    "mae_below_25": 0.08933788854021397,
+    "below_25": 29
+  },
+  "combined_2700": {
+    "online28": {
+      "n": 2700,
+      "defined": 2700,
+      "mae": 0.053828835285311634,
+      "rmse": 0.06960421494667397,
+      "coverage": 0.9051851851851852,
+      "width": 0.22137110713215924,
+      "critical": 230,
+      "triggered": 291,
+      "found": 119,
+      "budget5": {
+        "n": 135,
+        "found": 78,
+        "near_off_rank_found": 72
+      },
+      "budget20": {
+        "n": 540,
+        "found": 138,
+        "near_off_rank_found": 147
+      },
+      "mae_below_25": 0.18786439244131664,
+      "below_25": 30,
+      "equal_road_mae": 0.051485507912796644,
+      "below25_triggered": 27,
+      "below25_by_site": {
+        "A2256W000393": 1,
+        "A2256W000546": 26,
+        "A2256W001094": 3
+      }
+    },
+    "base22": {
+      "n": 2700,
+      "defined": 2700,
+      "mae": 0.056747726608363955,
+      "rmse": 0.07407713578649741,
+      "coverage": 0.8577777777777778,
+      "width": 0.21283855781781844,
+      "critical": 230,
+      "triggered": 662,
+      "found": 165,
+      "budget5": {
+        "n": 135,
+        "found": 61,
+        "near_off_rank_found": 66
+      },
+      "budget20": {
+        "n": 540,
+        "found": 143,
+        "near_off_rank_found": 157
+      },
+      "mae_below_25": 0.09681354932431345,
+      "below_25": 30,
+      "equal_road_mae": 0.04849643638855791,
+      "below25_triggered": 29,
+      "below25_by_site": {
+        "A2256W000393": 1,
+        "A2256W000546": 26,
+        "A2256W001094": 3
+      }
+    },
+    "selected22": {
+      "n": 2700,
+      "defined": 2700,
+      "mae": 0.05237204309151076,
+      "rmse": 0.06873867889006231,
+      "coverage": 0.8811111111111111,
+      "width": 0.21098381737110078,
+      "critical": 230,
+      "triggered": 579,
+      "found": 151,
+      "budget5": {
+        "n": 135,
+        "found": 69,
+        "near_off_rank_found": 71
+      },
+      "budget20": {
+        "n": 540,
+        "found": 145,
+        "near_off_rank_found": 156
+      },
+      "mae_below_25": 0.08905872443757512,
+      "below_25": 30,
+      "equal_road_mae": 0.04507535942070947,
+      "below25_triggered": 29,
+      "below25_by_site": {
+        "A2256W000393": 1,
+        "A2256W000546": 26,
+        "A2256W001094": 3
+      }
+    },
+    "matched28": {
+      "n": 2700,
+      "defined": 2700,
+      "mae": 0.050365877515301895,
+      "rmse": 0.0649989442890438,
+      "coverage": 0.9103703703703704,
+      "width": 0.2161256721210444,
+      "critical": 230,
+      "triggered": 356,
+      "found": 127,
+      "budget5": {
+        "n": 135,
+        "found": 80,
+        "near_off_rank_found": 73
+      },
+      "budget20": {
+        "n": 540,
+        "found": 139,
+        "near_off_rank_found": 151
+      },
+      "mae_below_25": 0.15869730482775732,
+      "below_25": 30,
+      "equal_road_mae": 0.050528098952270104,
+      "below25_triggered": 27,
+      "below25_by_site": {
+        "A2256W000393": 1,
+        "A2256W000546": 26,
+        "A2256W001094": 3
+      }
+    }
+  },
+  "scope": "Pointwise trigger counts do not measure recorded duration. Offline 30 m scoring has separate parent models and ranking policy."
+}

@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "base": {
+      "kind": "baseline",
+      "count": 0,
+      "replace": false,
+      "quota": 0
+    },
+    "selected": {
+      "kind": "native_quota",
+      "count": 512,
+      "replace": false,
+      "quota": 12
+    },
+    "real": {
+      "kind": "real",
+      "count": 12,
+      "replace": false,
+      "quota": 0
+    },
+    "mixed": {
+      "kind": "mixed",
+      "count": 24,
+      "replace": false,
+      "quota": 0
+    },
+    "stress": {
+      "kind": "stress",
+      "count": 24,
+      "replace": false,
+      "quota": 0
+    },
+    "balanced": {
+      "kind": "balanced",
+      "count": 768,
+      "replace": false,
+      "quota": 24
+    },
+    "native_quota": {
+      "kind": "native_quota",
+      "count": 512,
+      "replace": false,
+      "quota": 12
+    },
+    "fixed1400": {
+      "kind": "mixed",
+      "count": 24,
+      "replace": true,
+      "quota": 0
+    },
+    "match_random": {
+      "kind": "random",
+      "count": 512,
+      "replace": false
+    },
+    "match_real": {
+      "kind": "real",
+      "count": 512,
+      "replace": false
+    },
+    "match_mixed": {
+      "kind": "mixed",
+      "count": 512,
+      "replace": false
+    },
+    "match_stress": {
+      "kind": "stress",
+      "count": 512,
+      "replace": false
+    }
+  },
+  "params": {
+    "kernel_mode": "isotropic",
+    "length_multiplier": 4.0,
+    "noise_variance": 0.02,
+    "task_correlation": 0.5
+  },
+  "columns": [
+    "near.luma",
+    "near.texture",
+    "near.spread",
+    "near.log_mass",
+    "far.log_mass",
+    "near.soft1",
+    "far.soft1",
+    "near.paint",
+    "near.edge",
+    "near.unsupported",
+    "near.log_uncovered",
+    "near.log_missed_paint",
+    "near.log_stop",
+    "near.yellow",
+    "left.log_mass",
+    "right.log_mass",
+    "middle.log_mass",
+    "bottom.log_mass",
+    "middle.soft1",
+    "bottom.soft1",
+    "N",
+    "F"
+  ],
+  "protocol": "260415e2770fa0014b85c9df5315efdf2ef261b6b0b63883d577c3af89bcab79",
+  "scores": "f1dd785bf272d9e28946578a507b1f21288a73304616d84a49118a3c7dc73aa9",
+  "pools": {
+    "B0": "bcb5d46ea370c01c891b1300bf58b4cda3deecc02f43af66b00aa38e152ceef2",
+    "GP1": "8788b6a9d90dc25b73e131877980f88b1931c5811d6e684435b7ad95aba2a32d",
+    "GP2": "630bf49523e31393bc830aa6efb93351575001a312122e25538c56fbadfdca2e",
+    "GP3": "ad397c298187d7e8e316bed47665a8bb6c453d33704d8a0b2e31876425064598"
+  }
+}

@@ -6,12 +6,12 @@ from torch.utils.data import DataLoader
 from common.bridge import load_target_model,sha256_file
 from .perception_identity import resolve_quality_perception
 from .versioned_review import VersionedReview
+from .joint_review import JointReview, JOINT_VERSIONS
 from .environment_review import EnvironmentReview
 from .support_aware_review import SupportAwareReview
 from .infer_images import RGBSamples
 from .build_dataset import collate
-from .roi10 import reduce_heads
-from .selected_region_features import extract_selected_features
+from .review_features import ReviewFeatures
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -21,7 +21,7 @@ def main():
     if a.output.exists():raise ValueError('RGB replay output exists')
     path,identity,_=resolve_quality_perception(a.adaptation_run,a.checkpoint,release=a.perception_release)
     version=json.loads((a.bundle/'bundle_manifest.json').read_text())['version']
-    review_type=SupportAwareReview if version in ['support-aware-review-bundle-1','support-aware-review-bundle-2'] else EnvironmentReview if version in ['environment-quality-review-bundle-1','environment-quality-review-bundle-2'] else VersionedReview
+    review_type=JointReview if version in JOINT_VERSIONS else SupportAwareReview if version in ['support-aware-review-bundle-1','support-aware-review-bundle-2'] else EnvironmentReview if version in ['environment-quality-review-bundle-1','environment-quality-review-bundle-2'] else VersionedReview
     review=review_type(a.bundle,perception_identity=identity)
     quality_model_path=a.bundle/getattr(review,'model_filename','quality_gp.npz')
     quality_model_sha256=sha256_file(quality_model_path)
@@ -31,13 +31,15 @@ def main():
     if not rows or len({r['sample_id'] for r in rows})!=len(rows):raise ValueError('empty/duplicate RGB rows')
     cv2.setNumThreads(1);torch.set_num_threads(2);torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True;torch.backends.cudnn.allow_tf32=False;torch.backends.cuda.matmul.allow_tf32=False
     device=torch.device(a.device);perception=load_target_model(path,device,weights='ema' if identity['kind']=='baseline' else 'model')
+    features = ReviewFeatures(review.profile, columns, device, use_gp22=getattr(review, 'is_gp22', False))
     loader=DataLoader(RGBSamples(a.data_root,rows),batch_size=a.batch_size,num_workers=2,collate_fn=collate,shuffle=False)
     a.output.mkdir(parents=True);vectors=[];records=[];parts={};started=time.monotonic()
     with torch.inference_mode():
         for images,items in loader:
             if any(item['rgb'].shape!=(720,1280,3) for item in items):raise ValueError('fixed front camera dimensions differ')
-            drive,mark=perception.model(images.to(device));ds=drive.argmax(1).cpu().numpy();ps=mark.float().softmax(1).cpu().numpy()
-            x=np.stack([extract_selected_features(item['rgb'],reduce_heads(d,p_,item['geometry']),review.profile,columns,marking_probability=p_) for item,d,p_ in zip(items,ds,ps)])
+            images = images.to(device)
+            drive, mark = perception.model(images)
+            x = features(images, drive, mark, items)
             prediction=review.predict(take(x,review.columns),take(x,review.environment.columns));vectors.append(x)
             for key,value in prediction.items():parts.setdefault(key,[]).append(value)
             for j,item in enumerate(items):
@@ -55,7 +57,7 @@ def main():
         selected,priority,selection_details=review.select_with_features(ids,predictions,budget,take(np.concatenate(vectors),review.columns))
     else:selected,priority=review.select(ids,predictions,budget)
     rounding=np.ceil if review.policy.get('audit_rounding','floor')=='ceil' else np.floor
-    audit=int(rounding(budget*review.policy['audit_fraction']));priority_count=budget-audit
+    audit=0 if isinstance(review, JointReview) else int(rounding(budget*review.policy['audit_fraction']));priority_count=budget-audit
     candidates=[dict(records[i],priority=float(priority[i]),selection_rank=j+1,review_population=len(rows),budget=budget,
                      selection_component='priority' if j<priority_count else 'random_audit',
                      conditional_inclusion_probability=1. if j<priority_count else audit/(len(rows)-priority_count),

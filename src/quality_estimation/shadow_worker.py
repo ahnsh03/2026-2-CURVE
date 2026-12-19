@@ -12,8 +12,7 @@ from .camera_udp import atomic_json,utc
 from .perception_identity import resolve_public_perception
 from .joint_review import load_review
 from .infer_images import load_rgb_row
-from .roi10 import reduce_heads
-from .selected_region_features import extract_selected_features
+from .review_features import ReviewFeatures
 from .runtime_catalog import verify_repository_bundle
 from .shadow_replay import validate_batch_plan
 from .shadow_artifacts import output_hashes
@@ -30,6 +29,9 @@ class PersistentReviewScorer:
         self.reviews={name:load_review(path,perception_identity=self.identity)for name,path in bundles.items()}
         if 'primary'not in self.reviews:raise ValueError('primary reference bundle required')
         self.columns=list(dict.fromkeys(n for r in self.reviews.values()for n in r.columns+r.environment.columns));self.lookup={n:i for i,n in enumerate(self.columns)}
+        self.features = ReviewFeatures(
+            self.reviews['primary'].profile, self.columns, self.device,
+            use_gp22=any(getattr(r, 'is_gp22', False) for r in self.reviews.values()))
         self.bundle_hashes={name:sha256_file(Path(path)/'bundle_manifest.json')for name,path in bundles.items()}
     def take(self,x,names):return x[:,[self.lookup[n]for n in names]]
     @torch.inference_mode()
@@ -37,8 +39,7 @@ class PersistentReviewScorer:
         items=[load_rgb_row(root,row,i)for i,row in enumerate(rows)]
         if any(i['rgb'].shape!=(720,1280,3)for i in items):raise ValueError('fixed front 1280x720 geometry required')
         images=torch.from_numpy(np.stack([i['image']for i in items])).to(self.device);drive,mark=self.perception.model(images)
-        ds=drive.argmax(1).cpu().numpy();ps=mark.float().softmax(1).cpu().numpy();profile=self.reviews['primary'].profile
-        x=np.stack([extract_selected_features(i['rgb'],reduce_heads(d,p,i['geometry']),profile,self.columns,marking_probability=p)for i,d,p in zip(items,ds,ps)])
+        x = self.features(images, drive, mark, items)
         pred={name:r.predict(self.take(x,r.columns),self.take(x,r.environment.columns))for name,r in self.reviews.items()}
         return items,x,pred
 
@@ -75,7 +76,8 @@ def main():
                 'src/quality_estimation/event_recording.py','src/quality_estimation/runtime_catalog.py',
                 'src/quality_estimation/perception_identity.py','src/quality_estimation/spatial_features.py','src/common/bridge.py',
                 'src/quality_estimation/review_targets.py','src/quality_estimation/shadow_artifacts.py']
-    components += ['src/quality_estimation/joint_review.py', 'src/quality_estimation/compact_environment.py',
+    components += ['src/quality_estimation/gp22_features.py', 'src/quality_estimation/review_features.py',
+                   'src/quality_estimation/joint_review.py', 'src/quality_estimation/compact_environment.py',
                    'src/quality_estimation/conditioned_review.py',
                    'src/quality_estimation/rgb_context_embedding.py',
                    'src/quality_estimation/tolerant_review.py',

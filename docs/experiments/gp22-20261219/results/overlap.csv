@@ -1,0 +1,16 @@
+first,second,common_id,common_pixel,common_session,common_road
+GP_fit,GP_cal,0,0,0,0
+GP_fit,R1,0,0,0,0
+GP_fit,R2,0,0,0,0
+GP_fit,R3,0,0,0,0
+GP_fit,TN,0,0,0,0
+GP_cal,R1,0,0,0,0
+GP_cal,R2,0,0,0,0
+GP_cal,R3,0,0,0,0
+GP_cal,TN,0,0,0,0
+R1,R2,0,0,0,173
+R1,R3,0,0,0,169
+R1,TN,0,0,704,135
+R2,R3,0,0,0,167
+R2,TN,0,0,673,135
+R3,TN,0,0,673,135

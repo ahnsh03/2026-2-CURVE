@@ -1,0 +1,141 @@
+{
+  "shortlist": "63ef80dd8663ff8ff144b3acb1513c249ffe2b09a990b09617f76ffcdf93e59b",
+  "candidates": [
+    {
+      "spec": "L A S H P U LR Y sky NF vertQ stop shape lightY",
+      "params": {
+        "kernel_mode": "additive_product",
+        "length_multiplier": 3.0,
+        "noise_variance": 0.05,
+        "task_correlation": 0.0,
+        "feature_groups": [
+          "appearance",
+          "appearance",
+          "appearance",
+          "shape",
+          "shape",
+          "confidence",
+          "confidence",
+          "confidence",
+          "confidence",
+          "appearance",
+          "appearance",
+          "appearance",
+          "appearance",
+          "appearance",
+          "shape",
+          "shape",
+          "shape",
+          "shape",
+          "shape",
+          "drive",
+          "drive",
+          "confidence",
+          "confidence",
+          "shape",
+          "shape",
+          "shape",
+          "shape",
+          "views",
+          "views"
+        ]
+      },
+      "mae": 0.04656815570997532
+    },
+    {
+      "spec": "L A S H U LR Y sky NF vertQ stop shape",
+      "params": {
+        "kernel_mode": "isotropic",
+        "length_multiplier": 2.0,
+        "noise_variance": 0.03162277660168379,
+        "task_correlation": 0.125,
+        "feature_groups": null
+      },
+      "mae": 0.046757865928973706
+    },
+    {
+      "spec": "L A S H P U LR Y sky NF lightY stop shape pieces",
+      "params": {
+        "kernel_mode": "isotropic",
+        "length_multiplier": 2.0,
+        "noise_variance": 0.05,
+        "task_correlation": 0.0,
+        "feature_groups": null
+      },
+      "mae": 0.046793621981273625
+    }
+  ],
+  "selected": {
+    "spec": "L A S H P U LR Y sky NF vertQ stop shape lightY",
+    "params": {
+      "kernel_mode": "additive_product",
+      "length_multiplier": 3.0,
+      "noise_variance": 0.05,
+      "task_correlation": 0.0,
+      "feature_groups": [
+        "appearance",
+        "appearance",
+        "appearance",
+        "shape",
+        "shape",
+        "confidence",
+        "confidence",
+        "confidence",
+        "confidence",
+        "appearance",
+        "appearance",
+        "appearance",
+        "appearance",
+        "appearance",
+        "shape",
+        "shape",
+        "shape",
+        "shape",
+        "shape",
+        "drive",
+        "drive",
+        "confidence",
+        "confidence",
+        "shape",
+        "shape",
+        "shape",
+        "shape",
+        "views",
+        "views"
+      ]
+    },
+    "mae": 0.04656815570997532
+  },
+  "columns": [
+    "near.luma",
+    "near.texture",
+    "near.spread",
+    "near.log_mass",
+    "far.log_mass",
+    "near.soft1",
+    "far.soft1",
+    "near.strong",
+    "near.weak",
+    "near.paint",
+    "near.edge",
+    "near.unsupported",
+    "near.log_uncovered",
+    "near.log_missed_paint",
+    "left.log_mass",
+    "right.log_mass",
+    "middle.log_mass",
+    "bottom.log_mass",
+    "off.log_mass",
+    "N",
+    "F",
+    "middle.soft1",
+    "bottom.soft1",
+    "near.log_stop",
+    "near.thick",
+    "near.width",
+    "near.slope",
+    "middle.light_dist",
+    "bottom.light_dist"
+  ],
+  "count": 2211
+}

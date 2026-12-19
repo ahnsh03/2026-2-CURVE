@@ -2,10 +2,10 @@
   "schema_version": "team-runtime-model-catalog-1",
   "perception_version": "m-v6-cumulative-gp3-20261208",
   "perception_release": "models/perception/m-v6-cumulative-gp3-20261208",
-  "reference_review_bundle": "models/review/gp-cumulative-joint28-20261208/primary",
-  "reference_adoption": "models/review/gp-cumulative-joint28-20261208/adoption.json",
-  "review_bundle_manifest_sha256": "924c33817bcb7faefb6d1ca47ed4ae56ea0a249f8041f71a57a27352b44f8dea",
-  "reference_status": "Controlled cumulative GP arm, endpoint 3; single checkpoint-matched joint GP with road-disjoint calibration.",
+  "reference_review_bundle": "models/review/gp-cumulative-joint22-20261220/primary",
+  "reference_adoption": "models/review/gp-cumulative-joint22-20261220/adoption.json",
+  "review_bundle_manifest_sha256": "7a838d999815f5d502afbf8bd7e432d50a8646c8e2e7e9222a5ea287862dfd9b",
+  "reference_status": "GP3 perception with checkpoint-specific GP22 fitted on 1912 frames and calibrated on 1000 frames.",
   "default_demo_manifest": "models/examples/rgb.jsonl",
   "comparison_review_bundles": {},
   "historical_runtimes": [
@@ -120,12 +120,28 @@
         "actual_human_wheel_test": false,
         "actual_40_series_GPU_test": false
       }
+    },
+    {
+      "perception_release": "models/perception/m-v6-cumulative-gp3-20261208",
+      "review_bundles": {
+        "primary": {
+          "path": "models/review/gp-cumulative-joint28-20261208/primary",
+          "bundle_manifest_sha256": "924c33817bcb7faefb6d1ca47ed4ae56ea0a249f8041f71a57a27352b44f8dea"
+        }
+      },
+      "operational_evidence": {
+        "path": "models/review/gp-cumulative-joint28-20261208/ros_replay.json",
+        "sha256": "fcc88c4bb2f58db679781b47e6292e1cf06426ba4458f88cc9ea194b1d66880f",
+        "runtime_version": "gp-cumulative-joint28-20261208",
+        "actual_human_wheel_test": false,
+        "actual_40_series_GPU_test": false
+      }
     }
   ],
   "online_operational_evidence": {
-    "path": "models/review/gp-cumulative-joint28-20261208/ros_replay.json",
-    "sha256": "fcc88c4bb2f58db679781b47e6292e1cf06426ba4458f88cc9ea194b1d66880f",
-    "runtime_version": "gp-cumulative-joint28-20261208",
+    "path": "models/review/gp-cumulative-joint22-20261220/ros_replay.json",
+    "sha256": "62be1987df9c56745cb046c6f48b2537868b7f80b464c32f56ca3af8ce394e0b",
+    "runtime_version": "gp-cumulative-joint22-20261220",
     "actual_human_wheel_test": false,
     "actual_40_series_GPU_test": false
   }

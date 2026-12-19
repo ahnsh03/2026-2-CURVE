@@ -37,3 +37,56 @@ class JointStreamReviewTest(unittest.TestCase):
         parent = dict(self.gp.identity, checkpoint_sha256='811ea44ca9b6da505759c4be6e9d283fed308b0460873c085936070196169644')
         with self.assertRaisesRegex(ValueError, 'does not match perception'):
             load_review(BUNDLE, perception_identity=parent)
+
+
+class SharedGP22Test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from quality_estimation.event_runtime import event_runtime
+
+        cls.spec, cls.paths = event_runtime(ROOT / 'models/online/current.json')
+        cls.review = load_review(cls.paths['review_root'] / 'primary',
+                                 perception_identity=cls.spec['perception_identity'])
+        cls.offline = json.loads((ROOT / 'config/curve_offline_gp.json').read_text())
+
+    def test_model_and_recording_policy_match_shared_recipe(self):
+        import json
+        from quality_estimation.gp22_features import COLUMNS
+
+        self.assertEqual(self.offline['profile'], 'selected')
+        self.assertEqual(self.offline['columns'], list(COLUMNS))
+        self.assertEqual(self.review.columns, self.offline['columns'])
+        self.assertEqual(len(self.review.model.X_), 1912)
+        for key, expected in self.offline['gp'].items():
+            self.assertEqual(getattr(self.review.model, key), expected)
+        self.assertEqual(len(self.review.reference), 1000)
+        gate = json.loads(self.paths['event_policy'].read_text())
+        audit = json.loads(self.paths['exploration_policy'].read_text())
+        cal = json.loads((self.review.root / 'calibration.json').read_text())
+        self.assertEqual(gate['entry_score'], cal['entry'])
+        self.assertEqual(gate['exit_score'], cal['exit'])
+        self.assertEqual(audit['information_gain_threshold_nats'], cal['audit_nats'])
+
+    def test_frozen_appearance_changes_gate_but_not_estimated_iou(self):
+        env = dict(environment_cluster=np.array([0, 1, 2, 3, 4, 0]),
+                   environment_ood=np.array([False] * 5 + [True]))
+        mean = np.tile([.61, .9, .4, .5], (6, 1))
+        cov = np.repeat(np.eye(4)[None] * .01, 6, axis=0)
+        with patch.object(self.review.model, 'predict', return_value=(mean, cov)), \
+             patch.object(self.review.environment, 'predict', return_value=env):
+            pred = self.review.predict(np.zeros((6, 22)), np.zeros((6, 12)))
+        np.testing.assert_allclose(pred['estimated_iou'], .61)
+        np.testing.assert_array_equal(pred['quality_below_cutoff'], [0, 0, 1, 1, 1, 0])
+        np.testing.assert_array_equal(pred['review_threshold'], [.5, .5, .7, .7, .7, .6])
+        self.assertEqual(self.review.environment.centers.shape, (5, 8))
+
+    def test_replay_selects_the_recorded_bundle(self):
+        import json
+        from quality_estimation.runtime_catalog import resolve_replay_runtime
+
+        for spec in (self.spec, json.loads((ROOT / 'models/online/gp-cumulative-joint28-20261208.json').read_text())):
+            resolved = resolve_replay_runtime(dict(
+                bundle_manifest_sha256={'primary': spec['bundle_manifest_sha256']},
+                perception_identity=spec['perception_identity']))
+            self.assertEqual(resolved['review_root'], spec['review_root'])

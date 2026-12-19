@@ -1,4 +1,4 @@
-"""Checkpoint-bound joint28 GP for RGB-only scene scoring and clip acquisition."""
+"""Checkpoint-bound joint GP for RGB-only scene scoring and clip acquisition."""
 import json
 from pathlib import Path
 import numpy as np
@@ -7,24 +7,34 @@ from .compact_environment import CompactSceneEnvironment
 from .spatial_features import SpatialProfile
 from .spatial_gp import SpatialQualityGP, low_quality_probability
 from .perception_identity import validate_identity
+from .gp22_features import COLUMNS
 
 VERSION = 'joint28-stream-review-1'
+VERSION22 = 'joint22-stream-review-1'
+JOINT_VERSIONS = (VERSION, VERSION22)
 TARGETS = ['whole_frame_lane_iou', 'near_error', 'far_error', 'upper_hood_fp']
 
 def load_review(bundle, *, perception_identity=None):
     spec = json.loads((Path(bundle) / 'bundle_manifest.json').read_text())
-    if spec['version'] == VERSION:
+    if spec['version'] in JOINT_VERSIONS:
         return JointReview(bundle, perception_identity)
     from .support_aware_review import SupportAwareReview
     return SupportAwareReview(bundle, perception_identity=perception_identity)
 
 class JointReview:
+    model_filename = 'joint_gp.npz'
+    target_names = TARGETS
+    near_metric_name = 'near_error'
     kind = error_kind = 'GP'
     conditioning = None
 
     def __init__(self, bundle, perception_identity):
         self.root = Path(bundle)
         self.spec = json.loads((self.root/'bundle_manifest.json').read_text())
+        if self.spec['version'] not in JOINT_VERSIONS:
+            raise ValueError('unknown joint GP version')
+        self.is_gp22 = self.spec['version'] == VERSION22
+        width = 22 if self.is_gp22 else 28
         self.identity = validate_identity(self.spec['perception_identity'])
         if perception_identity is not None and self.identity != perception_identity:
             raise ValueError('joint review does not match perception')
@@ -43,11 +53,13 @@ class JointReview:
         self.reference = np.asarray(cal['reference'])
         self.interval = np.asarray(cal['interval'])
         self.entry = float(cal['entry'])
-        if (self.model.target_names_.tolist() != TARGETS or self.model.n_features_in_ != 28
-                or self.columns != self.spec['ordered_features'] or len(set(self.columns)) != 28
+        if (self.model.target_names_.tolist() != TARGETS or self.model.n_features_in_ != width
+                or (self.is_gp22 and (tuple(self.columns) != COLUMNS or len(self.model.X_) != 1912))
+                or self.columns != self.spec['ordered_features'] or len(set(self.columns)) != width
                 or self.identity['checkpoint_sha256'] != str(self.model.checkpoint_sha256_)
                 or self.profile.regions_sha256 != self.spec['regions_sha256']
                 or self.profile.version != self.spec['profile']
+                or self.policy['group_map'] != [0,0,1,2,2] or self.policy['ood_group'] != 3
                 or self.weights.tolist() != [1,.25,.5] or self.cutoffs.tolist() != [.5,.7,.7,.6]
                 or self.reference.ndim != 1 or not len(self.reference)
                 or not np.isfinite(self.reference).all() or (np.diff(self.reference)<0).any()
@@ -70,7 +82,8 @@ class JointReview:
         ref = self.reference
         rank = (np.searchsorted(ref,utility,'left') + np.searchsorted(ref,utility,'right'))/(2*len(ref))
         env = self.environment.predict(environment_vectors)
-        bands = np.where(env['environment_ood'],3,np.array([0,0,1,2,2])[env['environment_cluster']])
+        bands = np.where(env['environment_ood'], self.policy['ood_group'],
+                         np.asarray(self.policy['group_map'])[env['environment_cluster']])
         cutoff = self.cutoffs[bands]
         below = mean < cutoff
         return dict(IoU_reference_used=np.ones(len(raw),bool),IoU_reference_kind=np.full(len(raw),'appearance_cutoff'),
@@ -93,4 +106,5 @@ class JointReview:
         rest = np.flatnonzero(~below)
         selected = np.r_[gate[np.lexsort((ids[gate],-rank[gate]))],rest[np.lexsort((ids[rest],margin[rest]))]][:budget]
         return selected, predictions['review_score'], dict(reasons=['gated_utility' if below[i] else 'budget_backfill' for i in selected],
-                                                          conditional_inclusion_probability=[1.]*len(selected))
+                                                          conditional_inclusion_probability=[1.]*len(selected),
+                                                          priority_slots=len(selected), information_slots=0, random_audit_slots=0)

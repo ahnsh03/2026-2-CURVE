@@ -1,0 +1,165 @@
+{
+  "fit": "b60a99f360e1760206cca43cbeb644c9f093e2dbea1cedf73f8b9d7dc2fb0717",
+  "profiles": {
+    "base": {
+      "original": {
+        "mode": "gate",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "iou": {
+        "mode": "iou",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "spatial": {
+        "mode": "rank",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "prior": {
+        "mode": "gate",
+        "a": 0.85,
+        "b": 0.65,
+        "c": 0.75,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "gate": {
+        "mode": "gate",
+        "a": 0.8,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "blend": {
+        "mode": "margin",
+        "a": 0.8,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.25,
+        "sigma": 0.0
+      },
+      "optimized": {
+        "mode": "margin",
+        "a": 0.8,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.25,
+        "sigma": 0.0
+      }
+    },
+    "selected": {
+      "original": {
+        "mode": "gate",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "iou": {
+        "mode": "iou",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "spatial": {
+        "mode": "rank",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "prior": {
+        "mode": "gate",
+        "a": 0.85,
+        "b": 0.65,
+        "c": 0.75,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "gate": {
+        "mode": "gate",
+        "a": 0.8,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.25,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "blend": {
+        "mode": "rank",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.0,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      },
+      "optimized": {
+        "mode": "rank",
+        "a": 0.5,
+        "b": 0.7,
+        "c": 0.6,
+        "far": 0.0,
+        "off": 0.5,
+        "iou": 0.0,
+        "sigma": 0.0
+      }
+    }
+  },
+  "weights": [
+    0.075,
+    0.15,
+    0.075,
+    0.7
+  ],
+  "budgets": [
+    5,
+    10,
+    15,
+    20
+  ],
+  "dev": [
+    "5720bda2686b6bcb00ce5ebaf7426d164d8a7f833652b8f028a3f64878c311f0",
+    "7feb0f2846d323ae7309469e278cc2dde33914736f3faa02e7ebba9092e98ce0"
+  ]
+}

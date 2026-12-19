@@ -1,0 +1,37 @@
+{
+  "scope": "CURVE offline 30 m",
+  "columns": [
+    "near.luma",
+    "near.texture",
+    "near.spread",
+    "near.log_mass",
+    "far.log_mass",
+    "near.soft1",
+    "far.soft1",
+    "near.paint",
+    "near.edge",
+    "near.unsupported",
+    "near.log_uncovered",
+    "near.log_missed_paint",
+    "near.log_stop",
+    "near.yellow",
+    "left.log_mass",
+    "right.log_mass",
+    "middle.log_mass",
+    "bottom.log_mass",
+    "middle.soft1",
+    "bottom.soft1",
+    "N",
+    "F"
+  ],
+  "gp": {
+    "kernel_mode": "isotropic",
+    "length_multiplier": 4.0,
+    "noise_variance": 0.02,
+    "task_correlation": 0.5
+  },
+  "run": "gp22_20261219",
+  "budget": 0.2,
+  "profile": "selected",
+  "policy": "optimized"
+}

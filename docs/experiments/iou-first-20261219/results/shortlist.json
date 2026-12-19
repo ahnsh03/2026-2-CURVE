@@ -1,0 +1,16 @@
+{
+  "specs": [
+    "L A S H U LR Y sky NF vertQ stop shape",
+    "L A S H P U LR Y sky NF vertQ stop shape lightY",
+    "L A S H P U LR Y sky NF lightY stop shape pieces"
+  ],
+  "baseline": {
+    "kernel_mode": "isotropic",
+    "length_multiplier": 4.0,
+    "noise_variance": 0.02,
+    "task_correlation": 0.5
+  },
+  "input_sha256": "c9b8f9e0fdd57dd0d856f67e5941b3bea54d51f3fca883a4e52d4b39fc46466f",
+  "protocol": "260415e2770fa0014b85c9df5315efdf2ef261b6b0b63883d577c3af89bcab79",
+  "count": 843
+}

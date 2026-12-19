@@ -1,0 +1,32 @@
+{
+  "perception_release": "m-v6-cumulative-gp3-20261208",
+  "quality_columns": 22,
+  "review_columns": 22,
+  "episodes": 1,
+  "failure_review_requests": 1,
+  "GT_audit_requests": 0,
+  "source_to_prediction_latency_seconds": {
+    "samples": 45,
+    "maximum_retained_samples": 2000,
+    "scope": "Last accepted predictions; receiver arrival to result acceptance, excludes camera exposure and rejected/stale requests.",
+    "percentile_estimator": "lower order statistic at floor((n-1)*q)",
+    "p50": 0.1229031439870596,
+    "p95": 0.17208000901155174,
+    "maximum": 0.18743821699172258
+  },
+  "realized_inference_hz": 1.9680467938266573,
+  "recording": false,
+  "recording_blocked_reason": null,
+  "last_error": null,
+  "frame_files": 163,
+  "idle_files": 0,
+  "triggered": true,
+  "recovered": true,
+  "jpeg_hashes": [
+    "02df9c8391648ef357d4a54b66acda4be3d065d16a8d029c6e8644353fe91f77",
+    "13ebe173c55ff18bfe5734dff7b23d48fcd294b5d76731d0e40695a218739cfc"
+  ],
+  "source": "Held Camera-1 frames replayed over isolated ROS topic",
+  "physical_wheel_test": false,
+  "session": "20261219T163650-3a2de117"
+}
