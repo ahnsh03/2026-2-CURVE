@@ -1,0 +1,2 @@
+# Preserve the hash of the frozen hourly sampling plan.
+allocation.csv -text whitespace=cr-at-eol

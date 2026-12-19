@@ -16,7 +16,7 @@ TensorPair = Union[Sequence[torch.Tensor], Mapping[str, torch.Tensor]]
 
 
 def adapt_twinlite_outputs(
-    outputs: TensorPair, secondary_head: str = "lane"
+    outputs: TensorPair, secondary_head: str = "lane", *, marking_classes: int = 4
 ) -> Dict[str, torch.Tensor]:
     """Normalize model output to named heads.
 
@@ -43,7 +43,7 @@ def adapt_twinlite_outputs(
     for head, logits in result.items():
         if not isinstance(logits, torch.Tensor) or logits.ndim != 4:
             raise ValueError(f"{head} logits must have shape [B,C,H,W]")
-        expected_channels = 4 if head == "road_marking" else (1, 2)
+        expected_channels = marking_classes if head == "road_marking" else (1, 2)
         if isinstance(expected_channels, tuple):
             if logits.shape[1] not in expected_channels:
                 raise ValueError(
@@ -213,12 +213,13 @@ class MaskedTwinLiteLoss(nn.Module):
                 raise ValueError(f"{name} Tversky alpha must be in [0,1]")
         if not 0.0 <= self.focal_alpha <= 1.0:
             raise ValueError("focal alpha must be in [0,1]")
+        self.marking_classes = task_spec.class_counts.get("road_marking", 4)
         if road_marking_class_weights is not None:
-            if len(road_marking_class_weights) != 4 or any(
+            if len(road_marking_class_weights) != self.marking_classes or any(
                 float(value) <= 0 for value in road_marking_class_weights
             ):
                 raise ValueError(
-                    "road-marking class weights must contain four positive values"
+                    f"expected {self.marking_classes} positive road-marking weights"
                 )
             weights = torch.tensor(road_marking_class_weights, dtype=torch.float32)
         else:
@@ -231,7 +232,9 @@ class MaskedTwinLiteLoss(nn.Module):
         targets: Mapping[str, torch.Tensor],
         valid_mask: Union[torch.Tensor, Mapping[str, torch.Tensor]],
     ) -> Dict[str, torch.Tensor]:
-        logits_by_head = adapt_twinlite_outputs(outputs, self.secondary_head)
+        logits_by_head = adapt_twinlite_outputs(
+            outputs, self.secondary_head, marking_classes=self.marking_classes
+        )
         valid_by_head = (
             dict(valid_mask)
             if isinstance(valid_mask, Mapping)
