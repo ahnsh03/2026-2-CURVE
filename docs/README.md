@@ -19,6 +19,7 @@ CURVE는 전방 영상에서 차선 검출 오류가 예상되는 장면을 선�
 | 품질 추정과 장면 선택 | [GP와 불확실성](guides/품질모델_학습과_불확실성.md) · [환경 군집과 검수 정책](guides/환경군집과_검수정책.md) |
 | 재학습과 평가 | [모델 갱신 판단](guides/인지모델_재학습과_갱신판정.md) · [독립·누적 실험](project-page/independent-study.md) · [가중치와 재현](experiments/controlled-202612/README.md) |
 | 규약과 비교 근거 | [입출력 규약](contracts/) · [기존 실험 근거](baselines/) · [참고 논문](baselines/참고논문_베이스라인.md) |
+| 산업체 활용 방안 | [차선 인지에서 출발한 적용 도메인 비교](guides/industry-applications.md) · ADAS 차선 검수, 노면 기호 점검, PCB 재검사 등 8개 업무 |
 | 프로젝트 페이지와 발표 | [페이지 편집과 근거](project-page/README.md) · [발표 자료](presentations/) · [흐린 새벽 검출 사례](presentations/poster/cloudy-dawn-30m/README.md) |
 
 ## 문서 관리
