@@ -1,51 +1,28 @@
 # CURVE 기술 문서
 
-CURVE는 전방 영상과 차선 모델의 예측에서 검수가 필요한 장면을 찾고, 정답을 연결한 뒤 모델을 재학습해 별도 도로에서 평가한다.
+CURVE는 전방 영상에서 차선 검출 오류가 예상되는 장면을 선별한다. 주행 중에는 검수용 클립을 기록한다. 정답 연결과 재학습은 오프라인에서 수행하고, 별도 도로에서 성능을 평가한다.
 
-[프로젝트 페이지](https://ahnsh03.github.io/2026-2-CURVE/showcase/) · [실험 설계와 주요 결과](experiments/study-index/README.md) · [온라인 녹화 실행](guides/온라인_녹화_실행.md) · [페이지 편집과 근거 자료](project-page/README.md)
+[프로젝트 페이지](https://ahnsh03.github.io/2026-2-CURVE/) · [실험 기록](experiments/README.md) · [모델과 가중치](../models/README.md)
 
-## 12월 18일 · 주행가능영역 특징 점검
+## 현재 온라인 구성
 
-논문과 온라인 기본 설정은 **통합 GP 28열**이다. 15K-NEW에서 기존 인지모델을 고정하고 근거리 좌우 면적 비율을 제외한 26열로 다시 선별하자, 각각 9,000장을 검수해 기존보다 중요 오류를 207장 더 찾았다. [분할 성능과 입력 제거 비교](experiments/drivable-features-20261218/README.md)에 후속 검증 순서를 기록했다. [현재 특징 구성](guides/ROI와_특징추출.md) · [온라인 실행](guides/온라인_녹화_실행.md)
+[실행 명세](../models/online/current.json)의 `gp-cumulative-joint28-20261208`은 **20K-MV6 누적 GP 3회차** 인지모델과 **통합 GP 28열**을 사용한다. 검수 정책과 가중치는 이 명세에서 함께 확인한다. 주행 중 수집한 장면의 학습 편입은 별도 검토를 거친다.
 
-## 12월 9일 발표 · 12월 8일 확정 결과
-
-교정 GT로 독립 3회와 누적 3회에서 무작위·OLS·RF·GP를 비교했다. 독립 12건은 같은 m-v6에서 출발했고 RF의 평균 시험 IoU가 67.07%로 가장 높았다. 누적 12개 평가 지점 중 1단계 4개는 독립 1회차를 재사용했다. 마지막 12,288장에서는 GP가 69.09%로 무작위보다 0.45%p 높았다. [발표 표·그림·해석](project-page/independent-study.md) · [8분 영어 대본](project-page/final-presentation.md) · [온라인 기본 모델과 실행](guides/온라인_녹화_실행.md)
-
-## 12월 5일까지의 실험 이력
-
-12월 5일 비교차로 오프라인 회차에서는 통합 GP28과 RGB 환경별 임계를 사용한다. 운영 버전과 별도로 회차별 후보·가중치·미충족 지표를 보존해 검토한다. [회차 기준과 결과](experiments/비교차로_환경임계_회차평가_20261205.md)
-
-**12월 2일 당시 인지 `m-v6-r4-20261202`, 품질 GP49·검수 GP69, 실행 `gp-downstream-20261202`를 채택했다.** 9영역과 입력 열 순서는 유지하고 새 인지에 맞춰 GP·RF·Cal을 다시 검증했다. [결과와 한계](experiments/환경균형_선별과_동일예산_재학습_20261202.md) · [수치·그림·GT 사례](baselines/downstream_validation_20261202/START_HERE.md) · [실행 안내](guides/온라인_녹화_실행.md)
-
-새 확인 **6날씨×24시간×3구간×5장 = 2,160장**에서 조건을 같은 비중으로 평가했다. 차선 IoU는 r3 **0.73514→0.75233**, 기존 자료만 같은 예산으로 재학습한 대조는 **0.74220**이다. 7개 선별 방식을 비교해 Dev에서 고정한 무작위 선별 자식이 기준을 통과했다. RGB 환경 균형·GP 선별이 전체 IoU에서 무작위보다 우수하다는 근거는 얻지 못했다. GP 선별은 근거리 오류를 더 줄이는 보조 차이가 있었다.
-
-당시 GP의 전체 IoU 추정 MAE는 **0.04133**,10% 검수 예산의 가중 오류 회수는 **20.72% 대 무작위10.04%**다. 이 비율은 정밀도나 실제 녹화율이 아니다. 6개 날씨 평균과24개 시간대 평균은 개선됐지만 개별 조건과 모든 오류 유형이 개선된 것은 아니다. 원거리 이진 오류 표적은 전부 양성이라 정상 장면 오경보율은 미정의다. [상충 결과와 한계](baselines/downstream_validation_20261202/CLAIMS.md)를 함께 읽는다.
-
-실제26R1 ROS RGB의 **새 버전 쌍**으로 약2Hz·수신→수락 P95 **0.238초**, 평상시 원본 RGB 저장0·지속 구간 이어쓰기·정상 복귀·9개 anchor 정확 재생을 확인했다. 이번 새 쌍의 기능 시험은 정차한 상태에서 날씨·시각을 바꾼 것으로, 사람 휠 주행과40실기 검증은 별도다. 관찰기는 차량을 제어하지 않으며 GT 탐색 녹화는 기본OFF, 자동 학습 편입은 하지 않는다.
-
-<!-- early-stage-selection-20261202 -->
-**12월2일 추가 연구:** 원래 v6의 인공 90:10 희소 환경·128장·세 짝 비교에서 GP 선별이 무작위보다 악천후 IoU +4.777%p, 전체 +3.254%p 개선됐다. 넓은 후보 풀의 GP 우위는 확인하지 못했고 운영 r4는 유지한다. [모든 비교·한계](experiments/초기모델과_선별목표_추가검증_20261202.md) · [발표용 그림·영어 인계](baselines/early_stage_selection_20261202/START_HERE.md).
-
-이전 [r3·576장 확인](baselines/gp_event_20261130/START_HERE.md), [가시성 QA](baselines/visibility_QA_20261130/README.md), [간소 환경군집 미채택](baselines/compact_environment_20261201/START_HERE.md)은 당시 버전의 이력으로 보존한다. 야간0.5나 군집별 IoU 컷을 새 운영 기본으로 강제하지 않았다. BO·GT 정보량 탐색의 추가 성능 이득도 미확정이다.
-
-[12월 2일 영어 페이지 인계](baselines/downstream_validation_20261202/PROJECT_PAGE_HANDOFF.md)는 당시 실험의 영상·그림과 설명 범위를 보존한다.
+논문에서 비교한 15K-NEW는 별도 모델 계보다. [실험별 식별자와 평가 조건](experiments/study-index/README.md)에서 같은 회차 이름을 쓰는 모델을 구분한다.
 
 ## 작업별 가이드
 
-| 작업 | 시작 문서 |
+| 목적 | 시작점 |
 |---|---|
-| 환경·40/50프로필 | [개발환경](guides/개발환경.md) |
-| 데이터 역할·원본 보존·X/y | [데이터 등록과 정답](guides/데이터_등록과_특징정답.md) |
-|9영역·모델/환경 특징 | [ROI와 특징](guides/ROI와_특징추출.md) |
-| RF/GP·보정·BO 범위 | [품질모델과 불확실성](guides/품질모델_학습과_불확실성.md) |
-| 군집·지원 오류·고정 예산 | [환경군집과 검수정책](guides/환경군집과_검수정책.md) |
-| 누적 학습·인지/품질 버전 | [재학습과 갱신판정](guides/인지모델_재학습과_갱신판정.md) |
-| ROS 연결과 시연 | [온라인 연결과 평가 범위](guides/온라인_연결과_최종제출.md) |
-| 차선 인식 실패 사례 | [흐린 새벽의 전방 30 m 영상과 채점 결과](presentations/poster/cloudy-dawn-30m/README.md) |
+| 설치와 주행 녹화 | [개발 환경](guides/개발환경.md) · [MORAI 설정과 ROS 실행](guides/온라인_녹화_실행.md) |
+| 학습 데이터 구성 | [원본 등록과 정답 연결](guides/데이터_등록과_특징정답.md) · [9영역 특징 추출](guides/ROI와_특징추출.md) |
+| 품질 추정과 장면 선택 | [GP와 불확실성](guides/품질모델_학습과_불확실성.md) · [환경 군집과 검수 정책](guides/환경군집과_검수정책.md) |
+| 재학습과 평가 | [모델 갱신 판단](guides/인지모델_재학습과_갱신판정.md) · [독립·누적 실험](project-page/independent-study.md) · [가중치와 재현](experiments/controlled-202612/README.md) |
+| 규약과 비교 근거 | [입출력 규약](contracts/) · [기존 실험 근거](baselines/) · [참고 논문](baselines/참고논문_베이스라인.md) |
+| 프로젝트 페이지와 발표 | [페이지 편집과 근거](project-page/README.md) · [발표 자료](presentations/) · [흐린 새벽 검출 사례](presentations/poster/cloudy-dawn-30m/README.md) |
 
-## 근거와 보존
+## 문서 관리
 
-[실험 목차](experiments/README.md)는 날짜별 질문·결과·한계, [archive](archive/README.md)는 이전 설계·원문 대응표다. [오전 가이드8개 보존본](archive/guides_20261128_early/README.md)은 상대 링크만 조정하고 원본/보존 해시를 기록했다. [논문·코드](baselines/참고논문_베이스라인.md), [원래v6 근거](baselines/medium_v6_baseline_evidence.json), [현재 번들 규약](contracts/support_aware_review_bundle_v1.md)을 함께 확인한다.
+새 결과는 [실험 목차](experiments/README.md)에 연결한다. 실행 방법이 바뀌면 가이드와 위 배포 구성을 함께 확인한다. [이전 설계와 가이드](archive/README.md)는 작성 당시의 기준을 보존한다.
 
-새 결과는 dated experiment, 현행 사용법은 guide에 반영한다. 원본·전체 학습 원장·세부 로그·개인 절대경로는 실험 볼륨/로컬 문서에 둔다. 검증한 배포 가중치·추론 번들은 사용자 요청에 따라 버전/해시를 고정해 [models](../models/README.md)에 포함한다. 공개 근거는 집계·실제 GT가 검증된 사례 그림·실행/게시 해시를 담고 전체 원본 데이터·optimizer를 포함하지 않는다.
+저장소 루트에서 `python3 scripts/check_docs.py`로 Git 관리 문서의 목차, 파일 경로와 보존 해시를 점검한다. 새 문서는 Git 인덱스에 추가한 뒤 다시 확인한다. 원본 영상, 전체 학습 원장, 개인 경로는 공개 문서에서 제외한다.
