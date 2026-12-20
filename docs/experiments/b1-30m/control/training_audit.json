@@ -1,0 +1,148 @@
+{
+  "split": {
+    "views": 19998,
+    "sessions": 19,
+    "triplets": 6666,
+    "prior": 7005,
+    "added": 12993,
+    "overlap": {
+      "B0_validation": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "GP_cal": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "GP_fit": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "R1": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "R2": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "R3": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "fixed_test": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      },
+      "road_diagnostic": {
+        "session": 0,
+        "rgb_sha": 0,
+        "pixel": 0
+      }
+    },
+    "train_sha256": "a4b54392b847e8039849b1883339977d20b28d7f151acfc3d76f45af6f42f15f",
+    "per_group": {
+      "('Sunny', 11)": 3333,
+      "('Sunny', 15)": 3333,
+      "('Foggy', 11)": 3333,
+      "('Foggy', 13)": 3333,
+      "('Foggy', 15)": 3333,
+      "('Sunny', 13)": 3333
+    }
+  },
+  "manifest": "a4b54392b847e8039849b1883339977d20b28d7f151acfc3d76f45af6f42f15f",
+  "protocol": "b5a9c18345df8b0f0e66e6fa4b4b865c5d6f5fdaed7e42f5a17615e9af166e90",
+  "images": 19998,
+  "presentations": 80000,
+  "min_views": 3,
+  "max_views": 12,
+  "names": [
+    "background",
+    "white_lane",
+    "yellow_lane",
+    "stopline",
+    "road_sign"
+  ],
+  "pixels": [
+    4060851981,
+    62823409,
+    26624366,
+    2424142,
+    3061456
+  ],
+  "weighted_pixels": [
+    16309116039,
+    237970683,
+    108450369,
+    21236694,
+    22159336
+  ],
+  "frames100": [
+    19998,
+    19785,
+    8369,
+    2330,
+    3725
+  ],
+  "batches100": [
+    10000,
+    10000,
+    9932,
+    10000,
+    10000
+  ],
+  "distances": {
+    "fixed_test": {
+      "reference": 2160,
+      "within30": 0,
+      "minimum": 128.2677973711263,
+      "median": 267.8408637937563,
+      "maximum": 462.58830758381464,
+      "prior_within30": 0,
+      "extension_within30": 0
+    },
+    "B0_validation": {
+      "reference": 468,
+      "within30": 6666,
+      "minimum": 0.012887041088610277,
+      "median": 1.433341156809643,
+      "maximum": 8.876613820084772,
+      "prior_within30": 2335,
+      "extension_within30": 4331
+    },
+    "GP_fit": {
+      "reference": 5955,
+      "within30": 85,
+      "minimum": 6.427729056805431,
+      "median": 192.67737379641886,
+      "maximum": 442.17850250809346,
+      "prior_within30": 85,
+      "extension_within30": 0
+    },
+    "GP_cal": {
+      "reference": 3815,
+      "within30": 0,
+      "minimum": 46.56077025929475,
+      "median": 206.0915263337784,
+      "maximum": 328.89407121492815,
+      "prior_within30": 0,
+      "extension_within30": 0
+    },
+    "R1": {
+      "reference": 15000,
+      "within30": 6641,
+      "minimum": 0.0005810373768511893,
+      "median": 0.23591190334817524,
+      "maximum": 42.32381723788682,
+      "prior_within30": 2310,
+      "extension_within30": 4331
+    }
+  }
+}

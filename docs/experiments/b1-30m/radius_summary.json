@@ -1,0 +1,71 @@
+{
+  "protocol_sha256": "16f7fbf1941ec57ca80989600ebf610518f231ae9dcf3de6ddfe38a2e8e0e363",
+  "parent_dataset": "c10c0895b1fd2c18854db9dd5418cded8058c40dff691c4069f2e4230248a7b3",
+  "front_unchanged": 8667,
+  "camera_triplets": 8667,
+  "weather": {
+    "Sunny": 20628,
+    "Foggy": 5373
+  },
+  "time_source": {
+    "unknown": 14145,
+    "estimated_13": 1923,
+    "recorded": 9933
+  },
+  "by_weather_and_time": {
+    "Sunny_unknown": 14145,
+    "Sunny_estimated_13": 1923,
+    "Sunny_11": 1554,
+    "Sunny_15": 1509,
+    "Sunny_17": 1497,
+    "Foggy_11": 978,
+    "Foggy_13": 1476,
+    "Foggy_15": 1488,
+    "Foggy_17": 1431
+  },
+  "strict_frames": 9933,
+  "native_marking_pixels": {
+    "left": {
+      "markings": 77093646,
+      "unknown": 32188,
+      "near": 72300874,
+      "near_missed": 52203544,
+      "restored": 53186709,
+      "removed": 111983,
+      "old": 23383439,
+      "radial": 76458165,
+      "box": 76539502,
+      "box_outside": 81337,
+      "frames": 8667,
+      "frames_with_near_missed": 8550
+    },
+    "right": {
+      "markings": 65674411,
+      "unknown": 38257,
+      "near": 62037571,
+      "near_missed": 43963672,
+      "restored": 44393392,
+      "removed": 113393,
+      "old": 20755507,
+      "radial": 65035506,
+      "box": 65111918,
+      "box_outside": 76412,
+      "frames": 8667,
+      "frames_with_near_missed": 8165
+    },
+    "both": {
+      "markings": 142768057,
+      "unknown": 70445,
+      "near": 134338445,
+      "near_missed": 96167216,
+      "restored": 97580101,
+      "removed": 225376,
+      "old": 44138946,
+      "radial": 141493671,
+      "box": 141651420,
+      "box_outside": 157749,
+      "frames": 17334,
+      "frames_with_near_missed": 16715
+    }
+  }
+}

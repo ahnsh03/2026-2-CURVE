@@ -1,0 +1,144 @@
+{
+  "experiment": "B2-5C + B2-GP22",
+  "date": "2026-12-21",
+  "deployment_changed": false,
+  "bundle_manifest_sha256": "8c075c993dde2536d636ab0bc842ed1407f0c8f18b16f3feb063339bc43755a6",
+  "transport": "SDK Camera-1 RGB, JPEG Q90",
+  "target_kph": 20,
+  "driven_m": 163.56764556213506,
+  "standstill_cruise_samples": 0,
+  "restored": true,
+  "session": {
+    "verified_prediction_grids": 10512,
+    "clip_exact_rgb_frames": 115,
+    "scored": 308,
+    "drive_only": 280,
+    "drive_only_counts_ge100": {
+      "B0_upper": 190,
+      "B0_hood": 1,
+      "B0_road": 280,
+      "B0_stop": 190,
+      "B0_symbol": 0,
+      "B2_upper": 0,
+      "B2_hood": 2,
+      "B2_road": 280,
+      "B2_stop": 49,
+      "B2_symbol": 58
+    },
+    "phases": [
+      {
+        "scene": "Sunny13",
+        "n": 68,
+        "median_iou": 0.846910674564462,
+        "median_review": 0.0,
+        "recording": 0
+      },
+      {
+        "scene": "Snowy05",
+        "n": 82,
+        "median_iou": 0.4432371231900217,
+        "median_review": 0.9575,
+        "recording": 82
+      },
+      {
+        "scene": "Sunny13-return",
+        "n": 113,
+        "median_iou": 0.8054004409707178,
+        "median_review": 0.0,
+        "recording": 0
+      }
+    ],
+    "median_cruise_kph": 20.01070566295001,
+    "blue_frames_over_100": 58,
+    "min_mean_blue_minus_red": 71.92682647705078,
+    "max_mean_mask_color_error": 0.8997541069984436,
+    "p95_ms": {
+      "camera_request_to_render": 278.02,
+      "receipt_to_render": 65.61,
+      "inference_service": 36.92
+    },
+    "receive_to_accept": {
+      "samples": 308,
+      "maximum_retained_samples": 2000,
+      "scope": "Last accepted predictions; receiver arrival to result acceptance, excludes camera exposure and rejected/stale requests.",
+      "percentile_estimator": "lower order statistic at floor((n-1)*q)",
+      "p50": 0.03616917703766376,
+      "p95": 0.04920739302178845,
+      "maximum": 0.06656406202819198
+    },
+    "window_age_p95_ms": 163.98,
+    "inference_hz": 3.9430345327840555,
+    "uses_gt": false
+  },
+  "live_event_recorder": {
+    "failure_review_requests": 1,
+    "GT_audit_requests": 0,
+    "idle_RGB_files_written": 0,
+    "stale_predictions_rejected": 0,
+    "GT_audit_recording_enabled": false
+  },
+  "replay_with_optional_audit": {
+    "frames": 308,
+    "max_score_diff": 0.0,
+    "mask_sha256_mismatches": 0,
+    "events": [
+      {
+        "index_zero_based": 73,
+        "reason": "predicted_supported_error_review",
+        "accepted": true,
+        "information_gain_nats": 0.109346,
+        "iou_estimate": 0.550496835633886,
+        "review_score": 0.862
+      },
+      {
+        "index_zero_based": 244,
+        "reason": "uncertainty_GT_audit",
+        "accepted": true,
+        "information_gain_nats": 0.299564,
+        "iou_estimate": 0.7905569611927729,
+        "review_score": 0.0
+      }
+    ]
+  },
+  "archived_rgb_upper_lane_pixels": [
+    {
+      "weather": "Cloudy",
+      "B0": 58746,
+      "B2": 0
+    },
+    {
+      "weather": "Sunny",
+      "B0": 67871,
+      "B2": 0
+    }
+  ],
+  "fixed2160_background": {
+    "B0": {
+      "upper_fp_ge100": 904,
+      "hood_fp_ge100": 33,
+      "combined_fp_ge100": 933
+    },
+    "B1-4C": {
+      "upper_fp_ge100": 0,
+      "hood_fp_ge100": 24,
+      "combined_fp_ge100": 24
+    },
+    "B1-5C": {
+      "upper_fp_ge100": 3,
+      "hood_fp_ge100": 23,
+      "combined_fp_ge100": 26
+    },
+    "B2": {
+      "upper_fp_ge100": 3,
+      "hood_fp_ge100": 140,
+      "combined_fp_ge100": 145
+    }
+  },
+  "hood_gt_diagnostic": {
+    "positive": 140,
+    "storm": 77,
+    "at_16_17_18": 72,
+    "clipped_below_005": 8,
+    "median_estimate": 0.3369485247818557
+  }
+}

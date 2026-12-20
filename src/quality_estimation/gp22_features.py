@@ -86,20 +86,22 @@ def transform(totals):
     )
 
 
-def extract20(x, marking, masks):
+def extract20(x, marking, masks, *, marking_classes=4):
     """x in [0,1] and marking logits at B,C,384,640. masks is measurements.regions(profile,device)."""
     import torch
     import torch.nn.functional as F
 
     if (
         tuple(x.shape[1:]) != (3, 384, 640)
-        or tuple(marking.shape) != (len(x), 4, 384, 640)
+        or marking_classes not in (4, 5)
+        or tuple(marking.shape) != (len(x), marking_classes, 384, 640)
         or tuple(masks.shape) != (360 * 640, 9)
     ):
         raise ValueError(
             "expected padded 640x384 RGB and marking logits with the nine experimental scopes"
         )
     logits = marking.float()[:, :, 12:372]
+    # Keep road symbols in the normalizer and argmax, never in lane mass.
     p = logits.softmax(1)
     p = p[:, 1] + p[:, 2]
     cls = logits.argmax(1)
@@ -141,7 +143,8 @@ def extract20(x, marking, masks):
 
 
 class GP22Features:
-    def __init__(self, profile, device):
+    def __init__(self, profile, device, *, marking_classes=4):
+        self.marking_classes = marking_classes
         self.masks = regions(profile, device)
         self.zones = [
             np.isin(profile.small, [profile.region_names.index(band + "_" + side)
@@ -153,7 +156,7 @@ class GP22Features:
         import torch
         import torch.nn.functional as F
 
-        first = extract20(images, mark, self.masks)
+        first = extract20(images, mark, self.masks, marking_classes=self.marking_classes)
         cls = mark.float().softmax(1).argmax(1)[:, 12:372]
         planes = torch.stack((drive.argmax(1)[:, 12:372] == 1, (cls == 1) | (cls == 2)), 1)
         pooled = (F.avg_pool2d(planes.float(), 2) * 255).round().byte().cpu().numpy()

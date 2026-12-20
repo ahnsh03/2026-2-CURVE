@@ -1,0 +1,175 @@
+{
+  "steps": 10000,
+  "batch": 8,
+  "seed": 20261205,
+  "base_lr": 0.0005,
+  "weight_decay": 0.0001,
+  "warmup_steps": 200,
+  "experiment": "B1-C5",
+  "upstream": "90f1b8695ae311d5123b05f8534b2e11e42499d2",
+  "task": {
+    "name": "drivable_road_marking_5class",
+    "heads": [
+      "drivable",
+      "road_marking"
+    ],
+    "class_names": {
+      "drivable": [
+        "background",
+        "drivable"
+      ],
+      "road_marking": [
+        "background",
+        "white_lane",
+        "yellow_lane",
+        "stopline",
+        "road_sign"
+      ]
+    },
+    "class_counts": {
+      "drivable": 2,
+      "road_marking": 5
+    }
+  },
+  "parent": null,
+  "train": "a4b54392b847e8039849b1883339977d20b28d7f151acfc3d76f45af6f42f15f",
+  "version": "ba9cf39c2ed58ced4fef1972760609f898b4b9af9d1e86557015be3e16358848",
+  "extension": "d037bd0abc72f0c57dcdc7f5cd1e3d21ed9b1f398b22cbd4d95847dbec96b4a2",
+  "cells": {
+    "Sunny-11": {
+      "frames": 3333,
+      "pixels": [
+        676941242,
+        10328043,
+        4477181,
+        407898,
+        473496
+      ],
+      "support100": [
+        3333,
+        3287,
+        1378,
+        399,
+        611
+      ],
+      "seen": 13334
+    },
+    "Sunny-13": {
+      "frames": 3333,
+      "pixels": [
+        676060078,
+        11259388,
+        4508217,
+        324710,
+        480224
+      ],
+      "support100": [
+        3333,
+        3308,
+        1352,
+        317,
+        617
+      ],
+      "seen": 13333
+    },
+    "Sunny-15": {
+      "frames": 3333,
+      "pixels": [
+        676914039,
+        10078019,
+        4502344,
+        487731,
+        648896
+      ],
+      "support100": [
+        3333,
+        3307,
+        1402,
+        492,
+        725
+      ],
+      "seen": 13333
+    },
+    "Foggy-11": {
+      "frames": 3333,
+      "pixels": [
+        676796636,
+        10731124,
+        4243088,
+        375986,
+        486458
+      ],
+      "support100": [
+        3333,
+        3299,
+        1370,
+        346,
+        594
+      ],
+      "seen": 13334
+    },
+    "Foggy-13": {
+      "frames": 3333,
+      "pixels": [
+        677194504,
+        10368661,
+        4209584,
+        381784,
+        485275
+      ],
+      "support100": [
+        3333,
+        3302,
+        1400,
+        381,
+        612
+      ],
+      "seen": 13333
+    },
+    "Foggy-15": {
+      "frames": 3333,
+      "pixels": [
+        676945482,
+        10058174,
+        4683952,
+        446033,
+        487107
+      ],
+      "support100": [
+        3333,
+        3282,
+        1467,
+        395,
+        566
+      ],
+      "seen": 13333
+    }
+  },
+  "order_sha256": "e766e8a01cda71017e01b0090e77da0428d3d25344ce2870e78f87251beb7d1a",
+  "sample": "6 uniform cells + rotating stop and symbol >=100 valid pixels",
+  "class_weights": [
+    0.5,
+    1.0,
+    1.0,
+    2.0,
+    1.5
+  ],
+  "aux_ce_weights": [
+    0.15,
+    1.0,
+    1.0,
+    4.0,
+    2.0
+  ],
+  "aux_scale": 0.3,
+  "tversky_alpha": 0.6,
+  "selection": "final step only; validation, road diagnostic and fixed test are read-only",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti",
+  "code": {
+    "train_control.py": "5f344998ee7e95c78495334113e31a537684bfd9816c14a56c49814c9cfd27d5",
+    "train_pair.py": "cdc90df076428ce5eb20e785ae1f91011bf1564986054edf2715d72b3d2d4aba",
+    "paired_inputs.py": "2f731eebbabe34eb522fe610e09a22b4399849fee3b30cbe1cd2528d54ddfb29",
+    "masks.py": "4ccfb84b201539ec5ab5fa8738f9f0adc21e0011929d7107de4b2e31f7d77db7",
+    "inputs.py": "f9287f62bde7fb19a6c7fc67632394b8ab41f540716bdda166c86f1c11490fee"
+  }
+}

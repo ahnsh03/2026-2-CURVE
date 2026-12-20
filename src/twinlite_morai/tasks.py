@@ -61,6 +61,15 @@ ROAD_MARKING_TASK = TwinLiteTaskSpec(
     },
 )
 
+ROAD_MARKING_5C_TASK = TwinLiteTaskSpec(
+    name="drivable_road_marking_5class",
+    heads=ROAD_MARKING_TASK.heads,
+    class_names={
+        **ROAD_MARKING_TASK.class_names,
+        "road_marking": ROAD_MARKING_CLASS_NAMES + ("road_sign",),
+    },
+)
+
 
 def task_from_training_heads(heads: Iterable[str]) -> TwinLiteTaskSpec:
     normalized = tuple(str(head) for head in heads)
@@ -81,7 +90,17 @@ def task_from_training_heads(heads: Iterable[str]) -> TwinLiteTaskSpec:
 def task_from_checkpoint(checkpoint: Dict[str, Any]) -> TwinLiteTaskSpec:
     task = checkpoint.get("task_spec") or {}
     if task.get("heads"):
-        return task_from_training_heads(task["heads"])
+        base = task_from_training_heads(task["heads"])
+        if base == ROAD_MARKING_TASK:
+            names = tuple(task.get("class_names", {}).get("road_marking", ()))
+            count = task.get("class_counts", {}).get("road_marking")
+            if task.get("name") == ROAD_MARKING_5C_TASK.name or count == 5 or len(names) == 5:
+                if names != ROAD_MARKING_5C_TASK.class_names["road_marking"] or count not in (None, 5):
+                    raise ValueError("unexpected five-class marking label order or count")
+                if task.get("name", ROAD_MARKING_5C_TASK.name) != ROAD_MARKING_5C_TASK.name:
+                    raise ValueError("inconsistent five-class marking task name")
+                return ROAD_MARKING_5C_TASK
+        return base
     args = checkpoint.get("args") or {}
     if args.get("training_heads"):
         return task_from_training_heads(args["training_heads"])
@@ -92,9 +111,8 @@ def configure_twinlite_task(model, task: TwinLiteTaskSpec) -> Tuple[str, ...]:
     """Resize only the official model's final lane block for a task.
 
     The official tuple order remains `(drivable, secondary)`. For the marking
-    task, the secondary tensor changes from two binary-lane channels to four
-    mutually exclusive road-marking channels. The external checkout is never
-    edited.
+    task, the secondary tensor changes from two channels to four or five
+    mutually exclusive road-marking channels.
     """
     block = getattr(model, "out_ll", None)
     up_conv = getattr(block, "up_conv", None)
@@ -105,7 +123,7 @@ def configure_twinlite_task(model, task: TwinLiteTaskSpec) -> Tuple[str, ...]:
     requested_classes = task.class_counts[task.secondary_head]
     if current_classes == requested_classes:
         return ()
-    if current_classes != 2 or requested_classes != 4:
+    if current_classes != 2 or task not in (ROAD_MARKING_TASK, ROAD_MARKING_5C_TASK):
         raise ValueError(
             f"unsupported secondary head conversion: {current_classes}->{requested_classes}"
         )

@@ -1,0 +1,33 @@
+{
+  "before_4c_background_merge": true,
+  "classes": [
+    "background",
+    "white_lane",
+    "yellow_lane",
+    "stopline",
+    "road_sign"
+  ],
+  "train_valid_pixels": [
+    16253255978,
+    216952152,
+    115715555,
+    14466830,
+    24325209
+  ],
+  "fraction_valid": [
+    0.9776561745676199,
+    0.01304997664933305,
+    0.006960453154272534,
+    0.0008702001429783967,
+    0.0014631954857960855
+  ],
+  "batches_with_class": [
+    10000,
+    10000,
+    10000,
+    9699,
+    9978
+  ],
+  "views_per_epoch": 26001,
+  "seen": 80000
+}

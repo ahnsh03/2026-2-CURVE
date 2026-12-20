@@ -17,3 +17,8 @@ docs/baselines/downstream_validation_20261202/**/*.svg -whitespace linguist-gene
 docs/baselines/downstream_validation_20261202/**/*.csv whitespace=trailing-space,space-before-tab,cr-at-eol
 # Generated from the capstone PDF by render_paper.py.
 sites/showcase/dist/assets/paper/*.svg -text linguist-generated
+# Frozen B2 baseline and its policy are validated byte-for-byte on startup.
+config/b2_models.json -text
+docs/experiments/b1-30m/control/protocol.json -text
+scripts/experiments/b2_drive/candidate_policy.json -text
+scripts/experiments/b2_drive/worker.sh text eol=lf

@@ -1,0 +1,45 @@
+{
+  "training": {
+    "B1-4C": {
+      "name": "B1-4C",
+      "step": 10000,
+      "protocol": "93a0e6e03f497c5ad002476e71b0da30e118a5398ef64c9fc8710a11bc717655",
+      "sha256": "265b87a0322f999ef87e6951c880f0f92aea95f3db62493a815b06c2d8c3fbde",
+      "seen": 80000,
+      "seconds": 780.534571555967,
+      "shared_initial_state": "57d9edb39f881e1d1f5f1766482dff370d42d80e3c03e9977be0d446bafa6e76",
+      "classes": 4,
+      "peak_bytes": 1770327040
+    },
+    "B1-5C": {
+      "name": "B1-5C",
+      "step": 10000,
+      "protocol": "93a0e6e03f497c5ad002476e71b0da30e118a5398ef64c9fc8710a11bc717655",
+      "sha256": "68da89f2e99bea09bb75eb37a6519cd8dd3b67613ada2a1409dfce41b5e6db73",
+      "seen": 80000,
+      "seconds": 710.3446797670331,
+      "shared_initial_state": "57d9edb39f881e1d1f5f1766482dff370d42d80e3c03e9977be0d446bafa6e76",
+      "classes": 5,
+      "peak_bytes": 1858580992
+    }
+  },
+  "verified_maps": {
+    "B0/fixed_test": 2160,
+    "B1-4C/fixed_test": 2160,
+    "B1-5C/fixed_test": 2160,
+    "B0/B0_validation": 468,
+    "B1-4C/B0_validation": 468,
+    "B1-5C/B0_validation": 468
+  },
+  "legacy_check": {
+    "fixed_test": {
+      "mean432": 0.4819404985288922,
+      "max_cell_abs_delta": 0.0,
+      "changed_cells": 0
+    },
+    "B0_validation": {
+      "pooled": 0.757691652028254,
+      "abs_delta": 0.0
+    }
+  }
+}

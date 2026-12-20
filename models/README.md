@@ -8,6 +8,10 @@
 
 기존 1,400장에 실제 영상 512장을 더하고 별도 1,000장으로 보정했다. [실시간·일괄 재생 비교](review/gp-cumulative-joint22-20261220/runtime_replay.json)에서 같은 영상의 추정값과 검수 진입을 확인했다. 이전 주행은 [12월 8일 28열 설정](online/gp-cumulative-joint28-20261208.json)으로 재생한다.
 
+## 12월 21일 B2 시연용 베이스라인
+
+[B2-5C](perception/b2-5c-30m-20261221/checkpoint.pt)와 [B2-GP22](review/b2-gp22-30m-20261221/primary/joint_gp.npz)는 연구·시연용 한 쌍이다. 30 m 차선 IoU와 영역별 오류를 추정하며 5클래스 마스크를 출력한다. [가중치 식별표](../config/b2_models.json) · [검수 및 녹화 정책](../scripts/experiments/b2_drive/candidate_policy.json) · [샘플 실행](../scripts/experiments/b2_drive/README.md) · [주행 검증과 한계](../docs/experiments/b2-review/drive.md)
+
 ## 12월 2일 r4 운영 이력
 
 새2,160장(6날씨×24시간×3짧은 구간×5장)의 조건 균등 차선 IoU는 r3 **0.73514→0.75233**이다.7개 방식에서 Dev로 고정한 무작위 선별 자식이며, GP/환경 균형 선별이 전체 IoU에서 무작위보다 좋다는 결과는 아니다. GP의 근거리 오류 개선과 평균 IoU는 상충 결과로 기록했다.

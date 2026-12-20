@@ -1,0 +1,50 @@
+{
+  "scope": "secondary sensitivity only",
+  "calibration_count": {
+    "Sunny_night": 17,
+    "Cloudy_day": 134,
+    "Foggy_transition": 17,
+    "Foggy_night": 16,
+    "Snowy_night": 16,
+    "Storm_night": 17,
+    "Rainy_night": 16,
+    "Rainy_transition": 16,
+    "Snowy_day": 133,
+    "Cloudy_night": 17,
+    "Rainy_day": 133,
+    "Cloudy_transition": 17,
+    "Snowy_transition": 15,
+    "Foggy_day": 133,
+    "Storm_day": 133,
+    "Storm_transition": 17,
+    "Sunny_transition": 18,
+    "Sunny_day": 135
+  },
+  "interval": [
+    -3.4682813936738004,
+    1.5529268621386545
+  ],
+  "gp": "a9fbd59a4057b4d0987f5629ca630280e0d69721183dcee1874a834aee0e7f1a",
+  "fixed": {
+    "n": 2160,
+    "coverage90": 0.7712962962962963,
+    "width90": 0.17970449165053448
+  },
+  "daypart": {
+    "day": {
+      "n": 720,
+      "coverage90": 0.5972222222222222,
+      "width90": 0.17100578237341885
+    },
+    "transition": {
+      "n": 540,
+      "coverage90": 0.7777777777777778,
+      "width90": 0.18556041530736753
+    },
+    "night": {
+      "n": 900,
+      "coverage90": 0.9066666666666666,
+      "width90": 0.18314990487812716
+    }
+  }
+}

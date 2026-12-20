@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CURVE · Lane monitor</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#080c10; color:#f1f6f8; display:grid; min-height:100vh; place-items:center; font-family:monospace }
+main { width:min(100vw,177.777778vh); aspect-ratio:16/9; position:relative; background:#0b1014; container-type:inline-size }
+img { display:block; width:100%; height:100%; object-fit:contain }
+button { position:absolute; top:1.8%; right:32.5%; height:4.6%; width:8.5%; padding:0; font:600 1.18cqw monospace; background:#142128; color:#cfdee6; border:1px solid #40525d; cursor:pointer; border-radius:3px }
+button:hover,button:focus-visible { outline:2px solid #57e3bf }
+button[aria-pressed=true] { color:#8abfff; border-color:currentColor }
+output { position:absolute; inset:0; display:grid; place-content:center; background:rgba(9,15,20,.94); font-size:2cqw; color:#ffbb62 }
+[hidden] { display:none }
+</style>
+<main>
+  <img alt="Front camera, predicted markings, lane IoU trend, review score and recording status">
+  <button type="button" title="Toggle diagnostics (D)" aria-keyshortcuts="D" aria-pressed="false">[D] DEBUG</button>
+  <output>Connecting to monitor…</output>
+</main>
+<script>
+'use strict';
+const image = document.querySelector('img');
+const button = document.querySelector('button');
+const notice = document.querySelector('output');
+let debug = location.pathname === '/debug';
+let retry;
+function updateView() {
+  clearTimeout(retry);
+  button.setAttribute('aria-pressed', String(debug));
+  button.textContent = debug ? '[D] MAIN' : '[D] DEBUG';
+  image.src = debug ? '/debug.mjpg' : '/stream.mjpg';
+}
+image.onload = () => { notice.hidden = true; };
+image.onerror = () => {
+  notice.hidden = false;
+  notice.textContent = 'Monitor disconnected · retrying';
+  clearTimeout(retry);
+  retry = setTimeout(updateView, 1500);
+};
+button.onclick = () => {
+  debug = !debug;
+  history.replaceState(null,'',debug ? '/debug' : '/');
+  updateView();
+};
+window.addEventListener('keydown', event => {
+  if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'd') button.click();
+});
+updateView();
+</script>
+</html>

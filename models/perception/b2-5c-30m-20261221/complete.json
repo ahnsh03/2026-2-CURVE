@@ -1,0 +1,9 @@
+{
+  "name": "B1-C5",
+  "step": 10000,
+  "protocol": "b5a9c18345df8b0f0e66e6fa4b4b865c5d6f5fdaed7e42f5a17615e9af166e90",
+  "sha256": "3e290a55b1363912fb0ef8ed394d39e4c0d5ad052888bd43f16ddd7f167a1958",
+  "seconds": 820.5453843530267,
+  "seen": 80000,
+  "classes": 5
+}

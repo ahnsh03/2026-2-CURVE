@@ -39,9 +39,12 @@ def verify_service_source(context,repo_root):
             raise ValueError('GPU inference code changed after startup; restart data-flywheel-inference before launching the observer')
 
 
-def render_hud(source,response,status,image_mode='paired_prediction'):
+def render_hud(source,response,status,image_mode='paired_prediction',*,points=(),now=0.,debug=False):
     """Live RGB or a paired overlay, never an old mask painted on a newer frame."""
     if image_mode not in ['live_rgb','paired_prediction']:raise ValueError('unknown debug image mode')
+    if status.get('joint_review_display'):
+        from .lane_hud import render_lane_hud
+        return render_lane_hud(source,response,status,image_mode,points=points,now=now,debug=debug)
     if status.get('scene_monitor_sha256') or (response and 'scene_review' in response):
         from .scene_monitor_hud import render_scene_hud
         return render_scene_hud(source, response, status, image_mode)
@@ -250,23 +253,30 @@ def main():
                     core.last_error='acquisition_commit_pending';break
             stop.wait(max(0,1/hz-(time.monotonic()-tick)))
     worker=threading.Thread(target=inference,daemon=True);worker.start()
+    monitor_page=Path(__file__).with_name('lane_monitor.html').read_bytes()
+    if not core.joint_display:
+        monitor_page=b'<!doctype html><title>CURVE monitor</title><body style="margin:0;background:black"><img style="width:100%;height:100vh;object-fit:contain" src="/stream.mjpg">'
     class WebHandler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def do_GET(self):
-            if self.path=='/':
-                html=b'''<!doctype html><meta charset="utf-8"><title>GP quality monitor</title>
-<style>body{margin:0;background:#12171e;color:white;font-family:sans-serif}img{width:100%;height:100vh;object-fit:contain}</style>
-<img src="/stream.mjpg" alt="Live estimated IoU and event-only recording status">'''
+            if self.path in ('/', '/debug'):
+                html=monitor_page
                 self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(html)));self.end_headers();self.wfile.write(html)
             elif self.path=='/state':
                 data=json.dumps(core.status(),allow_nan=False).encode()
                 self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
-            elif self.path=='/stream.mjpg':
+            elif self.path in ('/stream.mjpg','/debug.mjpg'):
                 self.send_response(200);self.send_header('Content-Type','multipart/x-mixed-replace; boundary=frame');self.end_headers()
                 try:
+                    previous=None
                     while not stop.is_set():
-                        jpeg=web_frame[0]
-                        if jpeg:
+                        frame=web_frame[0]
+                        if frame is not None and frame is not previous:
+                            previous=frame
+                            jpeg=frame[0]
+                            if self.path=='/debug.mjpg' and core.joint_display:
+                                # Debug rendering belongs to the requesting browser, off the ROS path.
+                                jpeg=render_hud(*frame[1],points=frame[2],now=frame[3],debug=True)
                             self.wfile.write(b'--frame\r\nContent-Type: image/jpeg\r\nContent-Length: '+str(len(jpeg)).encode()+b'\r\n\r\n'+jpeg+b'\r\n')
                         stop.wait(.1)
                 except (BrokenPipeError,ConnectionResetError):pass
@@ -288,7 +298,11 @@ def main():
                     status=core.status()
                     response=core.last_prediction
                     source=core.latest_frame()if image_mode=='live_rgb'else core.prediction_source or core.latest_frame()
-                jpeg=render_hud(source,response,status,image_mode);web_frame[0]=jpeg
+                    points=tuple(core.trend)
+                    clock=time.monotonic()-core.started
+                snapshot=(source,response,status,image_mode)
+                jpeg=render_hud(*snapshot,points=points,now=clock)
+                web_frame[0]=(jpeg,snapshot,points,clock)
                 message=CompressedImage();message.header.stamp=rospy.Time.now();message.header.frame_id='ml_quality_debug';message.format='jpeg';message.data=jpeg;image_publisher.publish(message);last_render=now
             stop.wait(.01)
     finally:

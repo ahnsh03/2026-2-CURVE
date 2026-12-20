@@ -1,0 +1,35 @@
+{
+  "model": "B1-C5",
+  "checkpoint": "3e290a55b1363912fb0ef8ed394d39e4c0d5ad052888bd43f16ddd7f167a1958",
+  "gp_sha256": "a9fbd59a4057b4d0987f5629ca630280e0d69721183dcee1874a834aee0e7f1a",
+  "columns": [
+    "near.luma",
+    "near.texture",
+    "near.spread",
+    "near.log_mass",
+    "far.log_mass",
+    "near.soft1",
+    "far.soft1",
+    "near.paint",
+    "near.edge",
+    "near.unsupported",
+    "near.log_uncovered",
+    "near.log_missed_paint",
+    "near.log_stop",
+    "near.yellow",
+    "left.log_mass",
+    "right.log_mass",
+    "middle.log_mass",
+    "bottom.log_mass",
+    "middle.soft1",
+    "bottom.soft1",
+    "N",
+    "F"
+  ],
+  "interval": [
+    -3.2682956320452163,
+    1.9700026971449007
+  ],
+  "cal_valid_iou": 1000,
+  "method": "5th and 95th percentiles of signed IoU residual / predictive SD, bounds clipped to [0,1]"
+}

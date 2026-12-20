@@ -1,0 +1,42 @@
+{
+  "steps": 10000,
+  "batch": 8,
+  "seed": 20261205,
+  "base_lr": 0.0005,
+  "weight_decay": 0.0001,
+  "warmup_steps": 200,
+  "experiment": "B1-side-radius-v2-scratch",
+  "data": "ba9cf39c2ed58ced4fef1972760609f898b4b9af9d1e86557015be3e16358848",
+  "b0": "848fe4ab9685bbd0f07d4335ca03cefe84cd4a806decadb5d5aaf915cd8dbc68",
+  "parent": null,
+  "train_role": "B0",
+  "frames": 26001,
+  "seen": 80000,
+  "views_manifest": "9f11242831b09451506a7f2a78a4289bff9cc06bc59ca81934cfd8ef44edb857",
+  "order_sha256": "3755c88de742c84ee3f6871784c7d7c8827e7680d00977e3027339e134882686",
+  "optimizer": "fused AdamW",
+  "clip_norm": 5,
+  "batchnorm": "train",
+  "loss": "MaskedTwinLiteLoss defaults",
+  "schedule": "linear warmup + cosine",
+  "upstream": "90f1b8695ae311d5123b05f8534b2e11e42499d2",
+  "scale": "medium",
+  "heads": [
+    4,
+    5
+  ],
+  "precision": "BF16 forward, FP32 loss",
+  "control": "Map valid class 4 to background. Share both validity masks.",
+  "evaluation": "Final only. Each of 432 cells pools 5 frames. Average cells per weather/daypart, then average 18 environments and worst 4. Check stopline positives on B0_validation.",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "files": {
+    "train_pair.py": "cdc90df076428ce5eb20e785ae1f91011bf1564986054edf2715d72b3d2d4aba",
+    "paired_inputs.py": "2f731eebbabe34eb522fe610e09a22b4399849fee3b30cbe1cd2528d54ddfb29",
+    "inputs.py": "f9287f62bde7fb19a6c7fc67632394b8ab41f540716bdda166c86f1c11490fee",
+    "masks.py": "4ccfb84b201539ec5ab5fa8738f9f0adc21e0011929d7107de4b2e31f7d77db7",
+    "tasks.py": "e09477c7da4656eb28b70ff8e39aaaffb03727f04bf1937e96acbd2a45ebc941",
+    "losses.py": "ec3bb8a157d0ea39dd1119b5de575fff74dc05c084fbba628cf99537c353fb06"
+  }
+}

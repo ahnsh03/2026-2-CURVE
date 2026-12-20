@@ -1,0 +1,99 @@
+{
+  "dataset_sha256": "c10c0895b1fd2c18854db9dd5418cded8058c40dff691c4069f2e4230248a7b3",
+  "frames": 46541,
+  "shards": 366,
+  "front_roi": {
+    "upper_top_left": {
+      "training": 0.9999998981939608,
+      "evaluation": 0.06341690336570766
+    },
+    "upper_top_right": {
+      "training": 0.9999997794202485,
+      "evaluation": 0.0761724407658529
+    },
+    "upper_bottom_left": {
+      "training": 0.9999158943749417,
+      "evaluation": 0.07302109259533975
+    },
+    "upper_bottom_right": {
+      "training": 0.9999291493596401,
+      "evaluation": 0.10661616895229305
+    },
+    "far_left": {
+      "training": 0.9966693228738344,
+      "evaluation": 0.7155172980656243
+    },
+    "far_right": {
+      "training": 0.996607483770906,
+      "evaluation": 0.7246906459658581
+    },
+    "near_left": {
+      "training": 0.9999998727974695,
+      "evaluation": 0.9999803808802924
+    },
+    "near_right": {
+      "training": 1.0,
+      "evaluation": 0.9999999550656499
+    },
+    "hood": {
+      "training": 1.0,
+      "evaluation": 1.0
+    }
+  },
+  "reference_frames": 102,
+  "cuda_check": {
+    "device": "NVIDIA GeForce RTX 5070 Ti",
+    "optimizer_steps": 0,
+    "protocol": "52f505ce43e91b078fc552989957c6abe1dcb2016d9903e7355934012fde5b19",
+    "tests": [
+      {
+        "task": "drivable_road_marking_4class",
+        "upstream": "90f1b8695ae311d5123b05f8534b2e11e42499d2",
+        "shape": [
+          6,
+          4,
+          384,
+          640
+        ],
+        "pixels": [
+          1211761,
+          5386,
+          8066,
+          722
+        ],
+        "ignored": 248625,
+        "ignored_max_abs_gradient": 0.0,
+        "extra_background": 881497,
+        "extra_background_gradient_pixels": 881497,
+        "ignored_logit_loss_difference": 0.0,
+        "false_lane_loss_increase": 35.47079849243164,
+        "checkpoint_roundtrip": true
+      },
+      {
+        "task": "drivable_road_marking_5class",
+        "upstream": "90f1b8695ae311d5123b05f8534b2e11e42499d2",
+        "shape": [
+          6,
+          5,
+          384,
+          640
+        ],
+        "pixels": [
+          1207911,
+          5386,
+          8066,
+          722,
+          3850
+        ],
+        "ignored": 248625,
+        "ignored_max_abs_gradient": 0.0,
+        "extra_background": 881497,
+        "extra_background_gradient_pixels": 881497,
+        "ignored_logit_loss_difference": 0.0,
+        "false_lane_loss_increase": 35.276615142822266,
+        "checkpoint_roundtrip": true
+      }
+    ],
+    "sample_count": 6
+  }
+}

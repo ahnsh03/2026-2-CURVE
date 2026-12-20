@@ -1,7 +1,7 @@
 ARG ROS_BASE_IMAGE=ros:noetic
 FROM ${ROS_BASE_IMAGE}
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ros-noetic-rosbridge-server python3-opencv \
+    ros-noetic-rosbridge-server python3-opencv python3-pil fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 # Runtime for the optional Capture Mode collector using the mounted MORAI bindings.
 RUN apt-get update && apt-get install -y --no-install-recommends \

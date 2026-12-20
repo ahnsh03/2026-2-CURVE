@@ -1,0 +1,9 @@
+drive,audit_enabled,inputs,predictions,max_score,above,active,starts,continuations,audits,clips,verified_jpegs
+straight1,False,793,138,0.0,0,0,0,0,0,0,0
+straight1,True,793,138,0.0,0,0,0,0,1,1,102
+bend,False,1188,206,0.995,63,65,1,0,0,1,236
+bend,True,1188,206,0.995,63,65,1,0,1,2,321
+junction,False,956,169,0.998,167,168,1,1,0,2,328
+junction,True,956,169,0.998,167,168,1,1,0,2,328
+merge,False,807,163,0.998,142,150,3,1,0,2,316
+merge,True,807,163,0.998,142,150,3,1,0,2,316

@@ -55,6 +55,22 @@ class EventOnlyMonitorTest(unittest.TestCase):
             self.assertEqual(event['event']['metadata']['recording_purpose'],'GT_label_acquisition_not_failure')
             core.close()
 
+    def test_trend_is_accepted_samples_only_in_ram(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = self.make(Path(tmp) / 'session', continuous=True)
+            self.addCleanup(core.close)
+            for t in (1., 5., 16.):
+                self.frame(core, t)
+            core.tick(16.1)
+            self.assertEqual([p[0] for p in core.trend], [5., 16.])
+            self.assertIsNone(core.accept(core.last_prediction, core.latest_frame(), 19.))
+            self.assertEqual(len(core.trend), 2)
+            self.assertNotIn('trend', core.status())
+            core.tick(31.1)
+            self.assertFalse(core.trend)
+            core.close()
+            self.assertNotIn('trend', json.loads((core.output / 'status.json').read_text()))
+
     def test_stale_model_results_cannot_trigger_recording(self):
         with tempfile.TemporaryDirectory()as tmp:
             core=self.make(Path(tmp)/'session')

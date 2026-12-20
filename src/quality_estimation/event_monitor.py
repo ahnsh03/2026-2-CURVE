@@ -57,6 +57,9 @@ class EventOnlyMonitor:
         self.received=0;self.received_callbacks=0;self.latest_slot_overwrites=0
         self.scored=0;self.failures=0;self.audit_requests=0;self.stale=0
         self.closed=False;self.last_error=None;self.latencies=[]
+        # Only accepted predictions, on the receiver clock. No RGB, IDs or history in status.json.
+        self.trend=deque(maxlen=160)  # 15 seconds at up to 10 Hz
+        self.joint_display=bool(self.bundle and self.context.get('scene_monitor_sha256')==self.bundle)
         self.events=(self.output/'review/triggers.jsonl').open('x',buffering=1)
         self.anchors=(self.output/'review/predictions.jsonl').open('x',buffering=1)
         self.commit_log=(self.output/'review/acquisition_commits.jsonl').open('x',buffering=1)
@@ -70,7 +73,7 @@ class EventOnlyMonitor:
         atomic_json(self.output/'review/context.json',dict(schema='event-only-review-1',
             service_context=service_context,perception_identity=self.identity,
             observer_implementation_sha256={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                for name in ['event_monitor.py','ros_event_monitor.py','label_acquisition.py','event_recording.py']},
+                for name in ['event_monitor.py','ros_event_monitor.py','lane_hud.py','lane_monitor.html','label_acquisition.py','event_recording.py']},
             bundle_manifest_sha256={'primary':self.bundle},
             event_policy_sha256=hashlib.sha256((self.output/'event_policy.json').read_bytes()).hexdigest(),
             exploration_policy_sha256=hashlib.sha256((self.output/'exploration_policy.json').read_bytes()).hexdigest(),
@@ -95,6 +98,8 @@ class EventOnlyMonitor:
     def tick(self,elapsed=None):
         elapsed=time.monotonic()-self.started if elapsed is None else elapsed
         with self.lock:
+            while self.trend and self.trend[0][0]<elapsed-15:
+                self.trend.popleft()
             if self.recorder.active and elapsed>self.recorder.active['until']:
                 self.recorder._finish('post_window_complete')
             if self.continuous and self.failure_active and self.prediction_source is not None:
@@ -158,6 +163,7 @@ class EventOnlyMonitor:
             if not 0<=pred['interval90_lower']<=pred['interval90_upper']<=1:
                 raise ValueError('invalid live quality interval')
             self.scored+=1;self.last_prediction=response;self.prediction_source=source
+            self.trend.append((source['elapsed'],pred['estimated_iou'],pred.get('effective_predicted_IoU_cutoff')))
             self.latencies.append(elapsed-source['elapsed'])
             self.latencies=self.latencies[-2000:]
             score=recording_priority(pred,self.review_policy)
@@ -228,6 +234,10 @@ class EventOnlyMonitor:
                 p95=latency[int((len(latency)-1)*.95)]if latency else None,
                 maximum=max(latency)if latency else None)
             return dict(version='event-only-monitor-status-1',updated_utc=utc(),
+                joint_review_display=self.joint_display,
+                recording_entry_hits=self.failure_gate.hits,recording_entry_required=self.failure_gate.hits_required,
+                recording_exit_score=self.exit_score if self.continuous else None,
+                recording_exit_hits=self.clear_hits,recording_exit_required=self.exit_required,
                 scene_monitor_sha256=self.context.get('scene_monitor_sha256'),
                 scene_review={k: v for k, v in ((self.last_prediction or {}).get('scene_review') or {}).items()
                               if k != 'marking_class_mask_png'} or None,

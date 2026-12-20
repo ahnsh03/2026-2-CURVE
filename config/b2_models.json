@@ -1,0 +1,16 @@
+{
+  "name": "B2",
+  "perception_id": "B2-5C",
+  "quality_id": "B2-GP22",
+  "recorded_id": "B1-C5",
+  "checkpoint_sha256": "3e290a55b1363912fb0ef8ed394d39e4c0d5ad052888bd43f16ddd7f167a1958",
+  "protocol_sha256": "b5a9c18345df8b0f0e66e6fa4b4b865c5d6f5fdaed7e42f5a17615e9af166e90",
+  "gp_sha256": "a9fbd59a4057b4d0987f5629ca630280e0d69721183dcee1874a834aee0e7f1a",
+  "calibration_sha256": "00cf029f5c6507ebc41442dfa28be6bc1890358a16072c55f4ab078b0a8af814",
+  "cal_rows_sha256": "7153706a1a72b29d6ccf842db22b85a56d77fe664dcf66cec7e2d4a20adbba21",
+  "marking_classes": 5,
+  "range_m": 30,
+  "train_images": 19998,
+  "step": 10000,
+  "state": "research"
+}
