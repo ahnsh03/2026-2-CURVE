@@ -41,7 +41,7 @@ def build():
             data=sorted((r for r in rows if r['arm']==arm),key=lambda r:r['round'])
             ax.plot([1,2,3],[float(r[metric])*100 for r in data],color=c,marker='o',lw=2,label=arm)
     base=next(float(r['confirmation_cell_macro']) for r in read('perception.csv') if r['round']=='parent')
-    axes[1].axhline(100*base,color='#909090',ls='--',lw=1.4,label='m-v6')
+    axes[1].axhline(100*base,color='#909090',ls='--',lw=1.4,label='B-ASMC')
     for ax,title,label in zip(axes,['Errors found before retraining','Perception after retraining'],['Critical errors among 4,096 selected (%)','Road × weather × hour macro lane IoU (%)']):
         ax.set_title(title);ax.set_xticks([1,2,3],['Round 1','Round 2','Round 3']);ax.set_ylabel(label);ax.set_xlim(.85,3.15);ax.grid(axis='y',alpha=.23)
         ax.spines[['top','right']].set_visible(False)

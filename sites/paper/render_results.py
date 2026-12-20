@@ -88,7 +88,7 @@ def selected_example(report):
   <figcaption><strong>{escape(scene["scene"])} at {scene["hour"]:02}:00.</strong> A frame from the GP review list ({escape(report["title"])}).</figcaption>
   <label class="audit-toggle"><input type="checkbox" aria-controls="selected-prediction region-key"> Show the nine monitor regions</label>
   <div class="selection-pair">
-    <figure id="selected-prediction"><figcaption>m-v6 prediction</figcaption>
+    <figure id="selected-prediction"><figcaption>B-ASMC prediction</figcaption>
       <a class="without-regions" href="{images["prediction"]}"><img src="{images["prediction"]}" width="640" height="360" alt="Green lane markings predicted by the starting model." loading="lazy"></a>
       <a class="with-regions" href="{images["regions"]}"><img src="{images["regions"]}" width="640" height="360" alt="The same prediction with white boundaries around the nine fixed camera regions." loading="lazy"></a>
     </figure>
@@ -121,6 +121,11 @@ def mix_figure(report):
 </figure>'''
 
 
+def display_method(method):
+    # The published round JSON and CSVs keep their original method keys.
+    return "B-ASMC" if method == "Starting m-v6" else method
+
+
 def hourly_figure(data, output):
     scores = data["scores"]
     figure = Figure(figsize=(5, 3.2))
@@ -135,7 +140,7 @@ def hourly_figure(data, output):
         if len(hourly) != 24:
             raise ValueError(f"Expected 24 hourly measurements for {method}")
         color, style, marker = styles.get(method, (None, "-.", "D"))
-        ax.plot(range(24), hourly, label=method, color=color, linestyle=style,
+        ax.plot(range(24), hourly, label=display_method(method), color=color, linestyle=style,
                 linewidth=1.7, marker=marker, markevery=3, markersize=4)
     ax.set(xlim=(-.3, 23.3), ylim=(0, 1), xlabel="Simulator hour",
            xticks=[0, 6, 12, 18, 23], yticks=[0, .25, .5, .75, 1])
@@ -266,7 +271,7 @@ def frame_comparison(examples, prefix):
                 path = result["overlay"]
                 total = sum(result[key] for key in ("tp", "fp", "fn"))
                 score = f"Frame IoU {result['tp'] / total:.3f}" if total else "No lane pixels"
-            text = f"{method} overlay on the validation road at {frame['hour']:02}:00. {score}."
+            text = f"{display_method(method)} overlay on the validation road at {frame['hour']:02}:00. {score}."
             pictures.append(f'''<figure>
       <a href="{escape(path)}"><img src="{escape(path)}" width="640" height="360" alt="{escape(text)}" loading="lazy"></a>
       <figcaption>{escape(description)} <strong>{score}</strong></figcaption>
@@ -274,7 +279,7 @@ def frame_comparison(examples, prefix):
         key = f"{prefix}-frame-{index}"
         checked = " checked" if index == 0 else ""
         choices.append(f'''<input type="radio" class="visually-hidden" name="{prefix}-frame-layer" id="{key}"{checked}>
-    <label for="{key}">{escape(method)}</label>
+    <label for="{key}">{escape(display_method(method))}</label>
     <div class="frame-pair">{''.join(pictures)}</div>''')
     observation = escape(examples.get("observation", ""))
     note = f'<p class="source">{observation}</p>' if observation else ""
@@ -345,7 +350,7 @@ def retraining_block(report, source, scale):
         values = [f"{scores[method][key]:.4f}" for method in scores]
         rows.append([f"{panel['name']} ({panel['frames']:,})", *values])
     summary = table("Condition-balanced lane IoU on the fixed validation frames",
-                    ["Roads (frames)", *scores], rows)
+                    ["Roads (frames)", *map(display_method, scores)], rows)
     original = retention["pooled_lane_iou"]
     retrained = [f"{iou:.4f} for {escape(method)}" for method, iou in original.items()
                  if method != "Starting m-v6"]

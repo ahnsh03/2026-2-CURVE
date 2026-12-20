@@ -7,7 +7,7 @@
 ## 품질 추정과 검수 정밀도 그림
 
 - 차선 IoU 추정 MAE는 새 주행 두 묶음 40,937프레임에서 **GP 0.0623**, RF 0.0707, OLS 0.0875였다. [새 주행 합산 원표](../../sites/paper/dist/results/independent/quality-diagnostics.csv)
-- 정밀도 그림에는 **m-v6 후보 61,417장, 방식별 검수 12,288장**을 표기한다. 무작위 4,827장과 GP 11,907장의 원집계 비율이 성과발표회 대표값 2.47배다. 검수 100장당 실제 오류는 반올림해 무작위 39장, GP 97장이다. [포스터용 원본 그림](../../sites/paper/dist/results/independent/review-yield.svg) · [원수치와 데이터셋별 요약](../experiments/study-index/README.md)
+- 정밀도 그림에는 **B-ASMC 후보 61,417장, 방식별 검수 12,288장**을 표기한다. 무작위 4,827장과 GP 11,907장의 원집계 비율이 성과발표회 대표값 2.47배다. 검수 100장당 실제 오류는 반올림해 무작위 39장, GP 97장이다. [포스터용 원본 그림](../../sites/paper/dist/results/independent/review-yield.svg) · [원수치와 데이터셋별 요약](../experiments/study-index/README.md)
 
 ## Paper 대표 결과 · 15,000장 × 3묶음, 30 m 평가
 
@@ -19,17 +19,17 @@
 | 질문 | 같은 조건에서 관측한 값 | 다운로드 |
 |---|---|---|
 | 같은 수를 검수하면 오류가 얼마나 나오나? | 12,288장씩 검수해 무작위 4,827장, OLS 11,903장, RF 11,957장, GP 11,907장. 세 후보 풀에서 확인한 중요 오류는 23,803장이다. | [회차별 분자와 분모](../../sites/paper/dist/results/independent/selection.csv) |
-| 그 장면으로 학습하면 다른 도로에서도 좋아지나? | 최종 2,160장 432셀의 세 회차 평균 IoU는 무작위 64.82%, OLS 66.94%, RF 67.07%, GP 66.93%다. 모든 독립 학습이 같은 m-v6에서 출발했다. | [체크포인트와 두 학습 시점](../../sites/paper/dist/results/independent/perception.csv) · [18,000스텝 집계](../../sites/paper/dist/results/independent/summary.csv) |
+| 그 장면으로 학습하면 다른 도로에서도 좋아지나? | 최종 2,160장 432셀의 세 회차 평균 IoU는 무작위 64.82%, OLS 66.94%, RF 67.07%, GP 66.93%다. 모든 독립 학습이 같은 B-ASMC에서 출발했다. | [체크포인트와 두 학습 시점](../../sites/paper/dist/results/independent/perception.csv) · [18,000스텝 집계](../../sites/paper/dist/results/independent/summary.csv) |
 | 정답 없이 인지 품질을 가늠할 수 있나? | 회차별 GP 추정 IoU MAE 0.0759 / 0.0625 / 0.0622. 같은 입력의 세 추정기 가운데 매번 가장 작았다. | [선별기 지표](../../sites/paper/dist/results/independent/selection.csv) |
 | 비용 절감과 누적 개선은 어디까지 측정했나? | 신규 검수 장수를 고정했다. 인력·소요시간·금전 비용은 측정하지 않았다. 누적 1단계는 독립 1회차와 공유한다. 최종 12,288장 단계의 공통 시험 IoU는 무작위 68.64%, OLS 68.66%, RF 68.36%, GP 69.09%다. | [공개 단계별 자료](../../sites/paper/dist/results/independent/cumulative.csv) |
 
 성과발표회에는 [포스터·5분 발표 작성 지침](README.md#성과발표회-포스터와-5분-발표)을 적용한다. 기존 연구 발표의 수치와 영어 문장은 [팀 발표 요약](independent-study.md)에 있다. 팀 작업 디렉터리의 `outputs/three_round_corrected_20261207/results/release.json`과 완료 표식으로 원장을 확인했다. 공개 CSV와 실험 정의의 SHA-256은 [출처 색인](../../sites/paper/dist/results/independent/study.json)에 있다. 12월 5일 원 라벨 1회차와 12월 2일 r3/r4 실험은 당시 방법·영상과 비교 조건을 추적하는 역사 자료다.
 
-Paper의 보닛 반사 사례와 기존 8분 연구 발표 첫 두 장의 사진은 교정된 독립 2회차 GP 검수 목록의 맑은 06시 프레임이다. 도로는 `A2256W000250`, RGB ID는 `b003c5373d2ad0742778acc430f1d8d5608bc1054125f3e7042417dce33498eb`이다. m-v6는 보닛의 반사를 차선으로 표시했다. 공개 EMA 가중치로 CPU 추론을 재생해 전체 640×360 격자의 교집합 168픽셀, 오검출 1,292픽셀, 누락 1,769픽셀이 저장 원장과 같은지 확인했다. 당시 GP 추정값은 0.122311, 실측은 168 / (168 + 1,292 + 1,769) = 0.052028이었다. 화면 확대는 세 이미지에 같은 범위로 적용된다. 이 사례는 오류의 모양을 설명하기 위해 골랐다. [RGB·표적·선별 목록 해시](../../sites/paper/dist/results/independent/study.json) · [추론 마스크](../../sites/paper/dist/assets/hood-reflection/prediction-mask.png) · [참조 마스크](../../sites/paper/dist/assets/hood-reflection/reference-mask.png)
+Paper의 보닛 반사 사례와 기존 8분 연구 발표 첫 두 장의 사진은 교정된 독립 2회차 GP 검수 목록의 맑은 06시 프레임이다. 도로는 `A2256W000250`, RGB ID는 `b003c5373d2ad0742778acc430f1d8d5608bc1054125f3e7042417dce33498eb`이다. B-ASMC는 보닛의 반사를 차선으로 표시했다. 공개 EMA 가중치로 CPU 추론을 재생해 전체 640×360 격자의 교집합 168픽셀, 오검출 1,292픽셀, 누락 1,769픽셀이 저장 원장과 같은지 확인했다. 당시 GP 추정값은 0.122311, 실측은 168 / (168 + 1,292 + 1,769) = 0.052028이었다. 화면 확대는 세 이미지에 같은 범위로 적용된다. 이 사례는 오류의 모양을 설명하기 위해 골랐다. [RGB·표적·선별 목록 해시](../../sites/paper/dist/results/independent/study.json) · [추론 마스크](../../sites/paper/dist/assets/hood-reflection/prediction-mask.png) · [참조 마스크](../../sites/paper/dist/assets/hood-reflection/reference-mask.png)
 
 ## RD20 첫 회차의 희소 오류 선별 재현 · 12월 9일
 
-주간 16,384장·박명 2,048장·야간 2,048장으로 만든 RD20의 원래 후보와 1회차 무작위 목록을 해시로 확인했다. 후보는 앞선 개발 묶음 6,811장과 다음 두 묶음 6,845장·6,824장으로 구성된다. 같은 m-v6가 낸 예측에 당시 GP의 28열 특징, 환경별 IoU 기준, 검수 점수와 순위 규칙을 그대로 적용했다. GP와 무작위가 각각 4,096장을 확정한 뒤 교정 GT를 연결했다. 전체 중요 오류 3,547장 중 GP가 2,856장, 무작위가 695장을 회수했다. 이에 따른 검수 정밀도는 69.7%와 17.0%, 후보 오류의 회수율은 80.5%와 19.6%다. 이 결과는 초기 인지모델의 첫 선별에 해당한다. RD20의 누적 시험 IoU는 기존 무작위 학습에서 측정한 값이다. [선별 결과와 목록 해시](../../sites/paper/dist/results/rd20-selection-replay.json) · [기존 후보 구성](../experiments/controlled-202612/rd20-pool-lock.json)
+주간 16,384장·박명 2,048장·야간 2,048장으로 만든 RD20의 원래 후보와 1회차 무작위 목록을 해시로 확인했다. 후보는 앞선 개발 묶음 6,811장과 다음 두 묶음 6,845장·6,824장으로 구성된다. 같은 B-ASMC가 낸 예측에 당시 GP의 28열 특징, 환경별 IoU 기준, 검수 점수와 순위 규칙을 그대로 적용했다. GP와 무작위가 각각 4,096장을 확정한 뒤 교정 GT를 연결했다. 전체 중요 오류 3,547장 중 GP가 2,856장, 무작위가 695장을 회수했다. 이에 따른 검수 정밀도는 69.7%와 17.0%, 후보 오류의 회수율은 80.5%와 19.6%다. 이 결과는 초기 인지모델의 첫 선별에 해당한다. RD20의 누적 시험 IoU는 기존 무작위 학습에서 측정한 값이다. [선별 결과와 목록 해시](../../sites/paper/dist/results/rd20-selection-replay.json) · [기존 후보 구성](../experiments/controlled-202612/rd20-pool-lock.json)
 
 재현하려면 독립 실험 릴리스의 `independent-protocol.zip`과 `independent-evidence.zip`을 같은 디렉터리에 놓고 팀 저장소 루트에서 아래 명령을 실행한다. 결과 디렉터리에 두 선별 목록과 집계가 생성된다. [공개 실험 자료](https://github.com/ahnsh03/2026-2-CURVE/releases/tag/curve-independent-20261208) · [재현 코드](../../scripts/experiments/curve_release/replay_rd20_selection.py)
 
@@ -39,7 +39,7 @@ PYTHONPATH=src python scripts/experiments/curve_release/replay_rd20_selection.py
 
 ## 무엇을 보면 정답 없이 차선 IoU를 추정할 수 있나?
 
-보닛에 밝은 줄이 있다는 단서는 카메라에서 얻고, 차선으로 예측한 면적과 그 예측의 불확실성은 인지모델 출력에서 얻는다. 두 종류의 단서를 구분해 시험한 11월 24일 실험은 동일한 m-v6 예측을 사용했다. 6개 지리 구역의 1,728장으로 입력 구성별 GP를 학습하고, 같은 4가지 GP 설정을 공간 교차검증으로 비교한 뒤 별도 2개 구역 576장에서 흰색·노란색 차선 합집합 IoU의 평균 절대 추정 오차를 측정했다.
+보닛에 밝은 줄이 있다는 단서는 카메라에서 얻고, 차선으로 예측한 면적과 그 예측의 불확실성은 인지모델 출력에서 얻는다. 두 종류의 단서를 구분해 시험한 11월 24일 실험은 동일한 B-ASMC 예측을 사용했다. 6개 지리 구역의 1,728장으로 입력 구성별 GP를 학습하고, 같은 4가지 GP 설정을 공간 교차검증으로 비교한 뒤 별도 2개 구역 576장에서 흰색·노란색 차선 합집합 IoU의 평균 절대 추정 오차를 측정했다.
 
 | GP에 제공한 정보 | 특징 수 | 개발 576장 IoU MAE |
 |---|---:|---:|
@@ -55,7 +55,7 @@ PYTHONPATH=src python scripts/experiments/curve_release/replay_rd20_selection.py
 
 ## 신규 장면 선별과 기존 라벨 검수
 
-모든 사례는 원본 m-v6의 흰색·노란색 차선 예측이다. RGB와 추론만으로 매긴 점수와 라벨을 연 뒤에 확인한 값을 구분한다. 교차로는 기존 라벨을 다시 검토한 사례이고, 첫 화면의 여섯 장면은 실제 회차별 GP 검수 목록과 교정 GT를 대조했다. 각 장면은 선별 결과를 설명하는 예시이며, 초록의 오류 비율은 세 묶음의 전체 후보에서 집계했다. [프레임 ID·모델 점수·선택 여부](../../sites/paper/dist/results/independent/scene-decisions.json)
+모든 사례는 원본 B-ASMC의 흰색·노란색 차선 예측이다. RGB와 추론만으로 매긴 점수와 라벨을 연 뒤에 확인한 값을 구분한다. 교차로는 기존 라벨을 다시 검토한 사례이고, 첫 화면의 여섯 장면은 실제 회차별 GP 검수 목록과 교정 GT를 대조했다. 각 장면은 선별 결과를 설명하는 예시이며, 초록의 오류 비율은 세 묶음의 전체 후보에서 집계했다. [프레임 ID·모델 점수·선택 여부](../../sites/paper/dist/results/independent/scene-decisions.json)
 
 | 검수 결정 | 장면 | GP 예상 IoU | 주어진 라벨로 측정한 IoU |
 |---|---|---:|---|
@@ -71,7 +71,7 @@ PYTHONPATH=src python scripts/experiments/curve_release/replay_rd20_selection.py
 
 **기존 라벨의 오프라인 우선순위.** 추정값에서 원 GT 실측을 뺀 값이 큰 순으로 4,096장을 골라 전수검사 결과와 사후 대조하면 확정 교정 1,988장 중 638장이 포함된다. 원 실측 IoU가 낮은 순으로 같은 수를 고르면 549장이다. 이 결과는 시뮬레이터의 특정 점선 오류를 대상으로 한다. 사람이 붙인 라벨의 일관성을 검토할 때에도 후보를 정렬할 수 있고 실제 오류 여부는 검수자가 판단한다. [원래 검수 조건·대조군](../experiments/비교차로_환경임계_회차평가_20261205.md#12월-7일-교차로-점선-gt-교정과-오프라인-라벨-검수)
 
-**신규 영상의 우선순위.** Motivation의 여섯 장면은 교정 독립 실험의 `scores.npz`·`corrected_targets.npz`·`GP.json`에서 RGB ID를 맞췄다. 원본 m-v6와 같은 640×360 격자에서 공개 오버레이의 픽셀을 대조했다. 폭풍우 진입로의 TP/FP/FN은 3,130/90/317이고 흐린 해질녘은 1,121/64/403이다. 두 흐린 장면은 도로와 시각이 달라 같은 날씨에서 검수 판단이 달라지는 예시로 쓴다. [독립 실험 선별·평가 원장](https://github.com/ahnsh03/2026-2-CURVE/releases/tag/curve-independent-20261208)
+**신규 영상의 우선순위.** Motivation의 여섯 장면은 교정 독립 실험의 `scores.npz`·`corrected_targets.npz`·`GP.json`에서 RGB ID를 맞췄다. 원본 B-ASMC와 같은 640×360 격자에서 공개 오버레이의 픽셀을 대조했다. 폭풍우 진입로의 TP/FP/FN은 3,130/90/317이고 흐린 해질녘은 1,121/64/403이다. 두 흐린 장면은 도로와 시각이 달라 같은 날씨에서 검수 판단이 달라지는 예시로 쓴다. [독립 실험 선별·평가 원장](https://github.com/ahnsh03/2026-2-CURVE/releases/tag/curve-independent-20261208)
 
 ## 검수 챌린지와 연구 결과에 쓸 기존 자료
 
@@ -81,8 +81,8 @@ PYTHONPATH=src python scripts/experiments/curve_release/replay_rd20_selection.py
 | [현재 온라인 모델](../../models/online/current.json) · [ROS 재생 기록](../../models/review/gp-cumulative-joint22-20261220/ros_replay.json) | 12월 20일 보강 22열 GP로 전환했다. 검증용 영상 재생에서 클립 1건이 열리고 닫혔다. |
 | [12월 8일 모델](../../models/online/gp-cumulative-joint28-20261208.json) · [ROS 재생 기록](../../models/review/gp-cumulative-joint28-20261208/ros_replay.json) | 12월 8일 배포본은 누적 3회차 차선 모델과 그 모델용 통합 28열 GP로 화면 표시와 클립 저장을 판단한다. 카메라 프레임 재생에서 클립 1건이 열리고 닫혔다. |
 | [공개 시연](../../sites/paper/dist/assets/monitor/straight-drive-review.mp4) · [촬영 기록](../../sites/paper/dist/assets/monitor/straight-drive.json) | 직선 구간에서 맑은 낮에서 눈 오는 새벽으로 바꾸며 주행했다. 8.3초에 실제 녹화를 시작해 33.4초에 종료했다. 클립의 원본 JPEG 79장과 저장 해시를 대조했다. |
-| [이전 PID 주행 모니터 영상](../../sites/paper/dist/assets/monitor/joint28-pid.mp4) · [촬영 기록](../../sites/paper/dist/assets/monitor/joint28-pid.json) | 원본 m-v6 마스크, 분할 0의 통합 GP28, 같은 프레임의 별도 r4 녹화기를 주행 중 함께 실행했다. 39.3초에 검수 후보, 45초에 실제 녹화, 56.2초에 메모리 대기로 돌아온다. [표시 항목 해설](monitor.md) |
+| [이전 PID 주행 모니터 영상](../../sites/paper/dist/assets/monitor/joint28-pid.mp4) · [촬영 기록](../../sites/paper/dist/assets/monitor/joint28-pid.json) | 원본 B-ASMC 마스크, 분할 0의 통합 GP28, 같은 프레임의 별도 r4 녹화기를 주행 중 함께 실행했다. 39.3초에 검수 후보, 45초에 실제 녹화, 56.2초에 메모리 대기로 돌아온다. [표시 항목 해설](monitor.md) |
 | [이전 r4 전용 영상](../../sites/paper/dist/assets/monitor/online-pid.mp4) · [촬영 및 검증 기록](../../sites/paper/dist/assets/monitor/online-pid.json) | 새 PID 주행 중 전방 RGB가 도착할 때마다 r4 인지 모델과 품질·검수 GP를 실행하고 같은 프레임 위에 마스크를 그린 실제 HUD다. 33.5초 예상 IoU 0.830, 40초 0.423이고 검수 점수 0.962로 실제 클립 저장을 시작했다. 51.2초에 모니터링으로 복귀한다. 이 IoU는 GT 대조 점수가 아니다. |
-| [PID 주행 영상과 촬영 기록](../../sites/paper/dist/assets/recorder/pid-drive.json) | `A2256W000334`에서 같은 차량이 맑은 13시 → 비 오는 13시 → 비 오는 18시 순으로 달린 60초다. 거리·속도는 차량 텔레메트리, 기상 전환은 제어 요청과 확인 응답 시각, 녹색 차선은 촬영 후 동일한 전방 RGB에 적용한 m-v6 EMA에서 얻었다. 공개 기록에는 체크포인트·원본 프레임·마스크 해시가 있다. |
+| [PID 주행 영상과 촬영 기록](../../sites/paper/dist/assets/recorder/pid-drive.json) | `A2256W000334`에서 같은 차량이 맑은 13시 → 비 오는 13시 → 비 오는 18시 순으로 달린 60초다. 거리·속도는 차량 텔레메트리, 기상 전환은 제어 요청과 확인 응답 시각, 녹색 차선은 촬영 후 동일한 전방 RGB에 적용한 B-ASMC EMA에서 얻었다. 공개 기록에는 체크포인트·원본 프레임·마스크 해시가 있다. |
 | [r4 ROS 시연 자료](../baselines/downstream_validation_20261202/videos/)와 [이전 영상 색인](../baselines/downstream_validation_20261202/existing_media_index.json) | r4 60초 영상은 정차 상태에서 환경을 바꿔 기록 상태 전이를 확인한 자료다. 이전 연속 주행 영상은 별도 r3 기록이다. 두 이전 영상은 같은 경로의 전후 비교 쌍으로 편집할 수 없다. |
 | [12월 2일 실험 인계](../baselines/downstream_validation_20261202/PROJECT_PAGE_HANDOFF.md) · [초기 모델의 희소 환경 실험](../baselines/early_stage_selection_20261202/PROJECT_PAGE_HANDOFF.md) | 수치·그림·기존 영어 설명의 출처다. 희소 환경 실험은 별도 후보 풀과 모델을 사용했다. 새 결과가 들어오면 회차와 비교 대상을 명시해 추가한다. |

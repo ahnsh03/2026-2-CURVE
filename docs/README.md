@@ -2,11 +2,11 @@
 
 CURVE는 전방 영상에서 차선 검출 오류가 예상되는 장면을 선별한다. 주행 중에는 검수용 클립을 기록한다. 정답 연결과 재학습은 오프라인에서 수행하고, 별도 도로에서 성능을 평가한다.
 
-[프로젝트 페이지](https://ahnsh03.github.io/2026-2-CURVE/) · [실험 기록](experiments/README.md) · [모델과 가중치](../models/README.md)
+[프로젝트 페이지](https://ahnsh03.github.io/2026-2-CURVE/) · [실험 기록](experiments/README.md) · [모델명과 원장 ID](experiments/study-index/README.md) · [모델과 가중치](../models/README.md)
 
 ## 현재 온라인 구성
 
-[실행 명세](../models/online/current.json)의 `gp-cumulative-joint22-20261220`은 **20K-MV6 누적 GP 3회차** 인지모델과 **1,912장으로 적합한 22열 GP**를 사용한다. 검수 정책과 가중치는 이 명세에서 함께 확인한다. 주행 중 수집한 장면의 학습 편입은 별도 검토를 거친다.
+[실행 명세](../models/online/current.json)의 `gp-cumulative-joint22-20261220`은 **B-ASMC / 20K-NEW / CUM / GP-R3** 인지모델과 **1,912장으로 적합한 22열 GP**를 사용한다. 검수 정책과 가중치는 이 명세에서 함께 확인한다. 주행 중 수집한 장면의 학습 편입은 별도 검토를 거친다.
 
 온라인과 오프라인은 [22열 특징과 표본 보강 방식](guides/ROI와_특징추출.md)을 공유한다. 온라인은 [환경 군집별 기준](guides/환경군집과_검수정책.md)을 적용한다. 논문에서 비교한 15K-NEW는 별도 모델 계보다. [실험별 식별자와 평가 조건](experiments/study-index/README.md)에서 같은 회차 이름을 쓰는 모델을 구분한다.
 

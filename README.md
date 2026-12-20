@@ -21,11 +21,11 @@ CURVE는 아직 라벨을 붙이지 않은 주행 영상에서 **모델이 차�
 
 ## MORAI 시뮬레이터 실험 결과
 
-**정답 없이 차선 인식 품질을 얼마나 정확히 추정할까요?** 발표 당시 28열 GP가 새 주행 영상 40,937프레임에서 추정한 차선 IoU와 실제 IoU의 평균 절대오차는 **0.0623**이었습니다. IoU는 0부터 1까지의 값으로, 예측한 차선 영역과 정답이 완전히 겹치면 1입니다. [추정 모델별 오차](sites/showcase/dist/results/quality-diagnostics.csv)
+**정답 없이 차선 인식 품질을 얼마나 정확히 추정할까요?** B-ASMC에서 시작한 20K-NEW 실험의 28열 GP가 새 주행 영상 40,937프레임에서 추정한 차선 IoU와 실제 IoU의 평균 절대오차는 **0.0623**이었습니다. IoU는 0부터 1까지의 값으로, 예측한 차선 영역과 정답이 완전히 겹치면 1입니다. [추정 모델별 오차](sites/showcase/dist/results/quality-diagnostics.csv)
 
 **같은 수의 프레임을 검수하면 오류를 얼마나 더 찾을 수 있을까요?** 후보 61,417장 중 각 방식으로 12,288장을 골랐습니다. CURVE는 주요 차선 오류가 있는 프레임을 **11,907장** 찾아냈습니다. 무작위 선별로 찾은 **4,827장**의 **2.47배**입니다. [회차별 검수 결과](sites/showcase/dist/results/selection.csv)
 
-**선별한 장면으로 학습하면 차선 인식이 개선될까요?** 별도의 전방 30 m 실험에서 두 방식 모두 같은 초기 모델에 매회 3,000장씩 총 9,000장을 추가해 재학습했습니다. 고정 시험 영상 2,160장에서 측정한 차선 IoU는 다음과 같습니다.
+**선별한 장면으로 학습하면 차선 인식이 개선될까요?** 별도의 전방 30 m 실험(15K-NEW)에서 두 방식 모두 초기 모델 B0에 매회 3,000장씩 총 9,000장을 추가해 재학습했습니다. 고정 시험 영상 2,160장에서 측정한 차선 IoU는 다음과 같습니다.
 
 | 평가 조건 | 초기 모델 | 무작위 선별 후 | CURVE 선별 후 | 무작위 대비 차이 |
 |---|---:|---:|---:|---:|
@@ -35,6 +35,8 @@ CURVE는 아직 라벨을 붙이지 않은 주행 영상에서 **모델이 차�
 하위 4개 조건은 비 오는 밤, 눈 오는 밤, 폭풍이 부는 밤, 흐린 밤입니다. 초기 모델을 기준으로 이 네 조건을 고정해 비교했습니다. [환경별 IoU](sites/showcase/dist/results/range30/fixed_test_18_environments.csv) · [실험 설계와 모델별 결과](docs/experiments/study-index/README.md)
 
 ## 주행 중 품질 모니터 실행
+
+기본 모니터는 **B-ASMC / 20K-NEW / CUM / GP-R3**와 **GP22**를 사용합니다. B-ASMC는 ASMC 경진대회에서 학습한 TwinLiteNet+ Medium v6의 EMA 가중치입니다. 위 표의 30 m 결과는 B0에서 출발한 별도 실험입니다. [모델명과 실험별 가중치](docs/experiments/study-index/README.md)
 
 [개발 환경](docs/guides/개발환경.md)과 [MORAI 카메라 및 녹화 설정](docs/guides/온라인_녹화_실행.md)을 준비한 뒤 저장소 루트에서 실행합니다. RTX 40 시리즈는 아래 명령의 `rtx50`을 `rtx40`으로 바꿉니다.
 
@@ -65,9 +67,9 @@ roslaunch ml_quality_monitor online.launch
 | 실험 재현과 결과 해석 | [실험 기록](docs/experiments/README.md) · [기술 문서](docs/README.md) |
 
 <details>
-<summary>기준 모델 M v6 추론 결과 시각화</summary>
+<summary>기준 모델 B-ASMC 추론 결과 시각화</summary>
 
-이 예제는 비교용 초기 모델 M v6를 사용합니다. 온라인 관찰기는 누적 3회 재학습한 차선 모델과 그 출력에 맞춘 GP를 사용합니다.
+이 예제는 비교용 초기 모델 B-ASMC를 사용합니다. 온라인 관찰기는 누적 3회 재학습한 차선 모델과 그 출력에 맞춘 GP를 사용합니다.
 
 ```bash
 git submodule update --init

@@ -1,4 +1,4 @@
-"""Replay first-round RD20 selection using the released m-v6 scores and the frozen RD20 pool.
+"""Replay first-round RD20 selection using the released B-ASMC scores and the frozen RD20 pool.
 
 PYTHONPATH=src python scripts/experiments/curve_release/replay_rd20_selection.py RELEASE_DIR OUTPUT_DIR
 The release directory contains independent-protocol.zip and independent-evidence.zip.
@@ -114,7 +114,7 @@ def replay(releases, output):
         rd = next(r for r in csv.DictReader(fp) if r["round"] == "1")
     if (len(pool), total, results["Random"]["errors_found"]) != tuple(int(rd[k]) for k in ("available", "pool_errors", "errors_found")):
         raise ValueError("Random control differs from the published RD20 audit")
-    report = dict(scope="Retrospective first-round selection, before retraining; locked m-v6 GP policy",
+    report = dict(scope="Retrospective first-round selection, before retraining; locked B-ASMC GP policy",
                   parent_sha256=spec["parent_sha256"], pool_sha256=spec["pool_sha256"], candidates=len(pool),
                   source_frames=spec["pool_by_source"], dayparts=spec["pool"], important_error_frames=total,
                   gp_gate_eligible=eligible, gp_backfilled=backfilled, methods=results)

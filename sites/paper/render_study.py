@@ -275,7 +275,7 @@ def build(site, table, save_svg):
     night_day_fractions = [(int(v['transition'])+int(v['night']))/budget for v in cov if v['arm'] in ARMS[1:]]
     night_delta = mean(float(v["delta_vs_paired_random"]) for v in periods if v["arm"]=="GP" and v["daypart"]=="night")*100
     day_delta = mean(float(v["delta_vs_paired_random"]) for v in periods if v["arm"]=="GP" and v["daypart"]=="day")*100
-    retraining = f"""<p>We retrained one copy of m-v6 per selector and collection. All nine learned selections beat their matched random baseline. RF led in collection 1, GP in collection 2 and OLS in collection 3.</p>
+    retraining = f"""<p>We retrained one copy of B-ASMC per selector and collection. All nine learned selections beat their matched random baseline. RF led in collection 1, GP in collection 2 and OLS in collection 3.</p>
 <figure class="study-chart"><a href="{FILES}retraining-gain.svg"><img src="{FILES}retraining-gain.svg" width="580" height="265" loading="lazy" alt="Lane IoU gains over random selection, in percentage points. {'; '.join(k.replace('round','Collection ')+' '+', '.join(a+' '+format(100*(scores[k,a]-scores[k,'Random']),'.2f') for a in ARMS[1:]) for k in ROUNDS)}."></a><figcaption>Each row shows the smallest to largest gain among OLS, RF and GP. The three dots are the observed results. Nearby scores can overlap. Zero is that collection’s random baseline.</figcaption></figure>
 {metric_table}
 <details class="result-detail" id="round-1-retraining"><summary>Gains by time of day</summary>
@@ -425,11 +425,11 @@ def build(site, table, save_svg):
 <p>각 방식은 회차당 {budget:,}장, 총 {total_budget:,}장을 골랐다. 정답은 목록 확정 뒤에 연결했다. 중요 오류는 근거리 차선을 놓치거나 잘못 그린 경우, 또는 화면 상부·보닛에 차선을 잘못 그린 경우다. 한 프레임은 한 번만 센다.</p>{korean_summary}
 <p>분모가 다르다. 검수 정밀도는 선택한 {total_budget:,}장 중 중요 오류의 비율이고, 회수율은 후보 전체에서 확인한 중요 오류 {qualify:,}장 중 선택한 비율이다. GP의 회수율은 {totals['GP']/qualify:.2%}, 무작위는 {totals['Random']/qualify:.2%}였다. 사람의 라벨링 시간과 비용은 별도로 측정해야 한다. <a href="../../index.html#within-time">같은 시간대 안에서의 오류 발견율</a></p></section>
 <section><h2>다른 도로에서도 차선을 더 잘 그렸나?</h2>{korean_rounds}
-<p>모든 회차를 같은 m-v6에서 시작했다. 3개 도로 × 6개 날씨 × 24시간 × 5장으로 구성한 같은 시험 2,160장을 썼다. 세 방식은 매 회차 무작위보다 높았다. 1회차에는 RF, 2회차에는 GP, 3회차에는 OLS가 가장 높았다. 1회차는 선별 정책 개발에 썼고 2·3회차는 같은 69개 도로 링크에서 다른 세션으로 촬영했다. 학습 시드는 하나다.</p>
+<p>모든 회차를 같은 B-ASMC에서 시작했다. 3개 도로 × 6개 날씨 × 24시간 × 5장으로 구성한 같은 시험 2,160장을 썼다. 세 방식은 매 회차 무작위보다 높았다. 1회차에는 RF, 2회차에는 GP, 3회차에는 OLS가 가장 높았다. 1회차는 선별 정책 개발에 썼고 2·3회차는 같은 69개 도로 링크에서 다른 세션으로 촬영했다. 학습 시드는 하나다.</p>
 <p>시간대 효과도 달랐다. GP의 무작위 대비 차이는 야간 평균 +{night_delta:.2f}%p, 주간 평균 {day_delta:+.2f}%p였다.</p></section>
 <section><h2>기존 라벨의 오류를 찾아 교정했다</h2><p>교차로 점선의 GP 예상 IoU는 0.503, 기존 라벨로 계산한 값은 0.124였다. 점선 10개의 분류를 고치자 같은 예측의 실측값이 0.655가 됐다. 이처럼 GP 예상 IoU와 기존 라벨로 계산한 IoU가 크게 어긋난 장면을 우선 검수하면 잘못 붙은 라벨을 찾을 수 있다. 비슷한 장면끼리 대조해 같은 종류의 도로 표시가 서로 다른 클래스로 기록됐는지도 확인할 수 있다. <a href="../../index.html#label-audit">원래 라벨과 검수본 비교</a></p></section>
 <section><h2>누적 실험</h2><p>야간·전환 시간대가 20%인 후보 묶음에서 무작위로 매회 4,096장을 선별하고 직전 모델부터 10,000스텝 학습했다. 고정 시험셋 2,160장에서 1~3회차의 차선 IoU는 각각 {rd20_scores}였다. <a href="../../index.html#rd20">RD20 회차별 오류 발견 수와 시험 결과</a></p>
-<p>같은 m-v6와 첫 회차 후보 {replay['candidates']:,}장으로 선별만 재현했다. 후보의 중요 오류 {replay['important_error_frames']:,}장 중 GP는 {replay_gp['errors_found']:,}장({replay_gp['recall']:.1%}), 원래 무작위 추출은 {replay_rd['errors_found']:,}장({replay_rd['recall']:.1%})을 회수했다. 두 방식 모두 검수량은 {budget:,}장이다.</p></section>
+<p>같은 B-ASMC와 첫 회차 후보 {replay['candidates']:,}장으로 선별만 재현했다. 후보의 중요 오류 {replay['important_error_frames']:,}장 중 GP는 {replay_gp['errors_found']:,}장({replay_gp['recall']:.1%}), 원래 무작위 추출은 {replay_rd['errors_found']:,}장({replay_rd['recall']:.1%})을 회수했다. 두 방식 모두 검수량은 {budget:,}장이다.</p></section>
 <section id="files"><h2>실험 결과 내려받기</h2><p><a href="summary.csv" download>요약 CSV</a> · <a href="selection.csv" download>선별 원장</a> · <a href="perception.csv" download>체크포인트 점수</a> · <a href="review-yield.svg">검수 수율 그림</a> · <a href="retraining-gain.svg">재학습 비교 그림</a> · <a href="../../index.html#weather-hour">날씨·시각별 차이</a></p></section>
 </main></body></html>"""
     (folder / "brief-ko.html").write_text(brief + "\n")

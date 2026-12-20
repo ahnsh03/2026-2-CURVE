@@ -6,10 +6,20 @@ import hashlib
 import json
 import re
 import shutil
-from prepare import dump
+
+
+# Competition and baseline names may appear in prose. Paths, URLs and image
+# references containing the competition name still belong in local records.
+PRIVATE = re.compile(
+    r'/home/|/mnt/|aim06|kcity_comp_sample|'
+    r'(?:https?://|[/\\])[^"\s]*asmc|(?<!B-)(?<=[a-z0-9._-])asmc|asmc(?:[/\\_-]|[.:][a-z0-9])',
+    re.IGNORECASE,
+)
 
 
 def main():
+    from prepare import dump
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--study', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -127,7 +137,7 @@ def main():
     # Explicit denylist complements field-level export. Private sample IDs and
     # source-index rows are excluded by construction, not by text replacement.
     for path in output.glob('*.json'):
-        if re.search(r'/home/|/mnt/|aim06|ASMC|asmc|kcity_comp_sample', path.read_text()):
+        if PRIVATE.search(path.read_text()):
             raise ValueError('private path/identifier in aggregate evidence: ' + path.name)
     evidence = {str(path.relative_to(output)): hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in sorted(output.rglob('*')) if path.is_file() and path.name != 'evidence_inventory.json'}

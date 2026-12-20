@@ -1,4 +1,4 @@
-"""Post-hoc feature-width comparison on the frozen December 5 m-v6 development pool."""
+"""Post-hoc feature-width comparison on the frozen December 5 B-ASMC development pool."""
 import hashlib
 import json
 from pathlib import Path
@@ -123,7 +123,7 @@ def main():
                             (results[name]['important_found'],saved['budgets']['new']['selected']['critical_found'])]:
                 np.testing.assert_allclose(new,old,rtol=0,atol=1e-12)
     print(json.dumps(results,indent=2),flush=True)
-    receipt=dict(scope='Post-hoc, pre-correction development data. No use of running corrected rounds, confirmation roads or time sequences. Extra GP heads use original m-v6, not the r4 checkpoint.', rows=len(ids), road_count=len(set(roads)), known_critical=int(critical.sum()),budget=4096,
+    receipt=dict(scope='Post-hoc, pre-correction development data. No use of running corrected rounds, confirmation roads or time sequences. Extra GP heads use the original B-ASMC checkpoint.', rows=len(ids), road_count=len(set(roads)), known_critical=int(critical.sum()),budget=4096,
                  new_comparisons=['joint69','split49_69'], original_reproduced=['joint28','split28_49','joint49','joint57'],
                  controls='Same cached features, fold membership, 1400 training IDs per fold, calibration rows, kernel search, appearance cutoffs, percentile ranking and labeling budget.',
                  source_sha256={str(p.relative_to(base)):sha(p) for p in (archive/'predictions.npz',archive/'targets.npz',archive/'metrics.json',base/'nonjunction_cycle/compare_cycle.py',base/'split.npz',base/'gp_report.json')},

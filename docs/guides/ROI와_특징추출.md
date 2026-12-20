@@ -1,6 +1,6 @@
 # 고정9영역과 특징의 현재 결정
 
-[현재 온라인 설정](../../models/online/current.json)은 20K-MV6 / CUM / GP-R3와 보강 22열 GP를 사용한다. 오프라인 30 m 기본 GP와 열 순서를 공유하고, 각 인지모델에 맞춰 GP를 별도로 적합·보정한다. [두 실험의 가중치 구분](../experiments/study-index/README.md) · [실제 열 순서](../../models/review/gp-cumulative-joint22-20261220/primary/bundle_manifest.json)
+[현재 온라인 설정](../../models/online/current.json)은 B-ASMC / 20K-NEW / CUM / GP-R3와 보강 22열 GP를 사용한다. 오프라인 30 m 기본 GP와 열 순서를 공유하고, 각 인지모델에 맞춰 GP를 별도로 적합·보정한다. [두 실험의 가중치 구분](../experiments/study-index/README.md) · [실제 열 순서](../../models/review/gp-cumulative-joint22-20261220/primary/bundle_manifest.json)
 
 기본은 **roi9-front-v1**이다. 보닛1개와 상부 위·상부 아래·원거리·근거리의 좌우8개로 화면 전체를 나눈다. 상부는 지평선까지 높이의 반분이다. 전체 화면 집계는 추가 분할이 아니다. [설정](../../config/roi9_front_v1/profile.json) · [마스크 예시](../../config/roi9_front_v1/regions.png)
 

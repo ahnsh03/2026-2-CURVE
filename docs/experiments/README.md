@@ -1,12 +1,14 @@
 # 검증한 실험 결과
 
-[20,480장·15,000장 실험 식별자, 가중치 색인과 포스터 수치](study-index/README.md) · [20,480장 실험 배포 원장](controlled-202612/README.md) · [최종 발표 대본과 슬라이드](../project-page/final-presentation.md)
+[20K-NEW·15K-NEW·15K-POOL 명칭, 가중치 색인과 포스터 수치](study-index/README.md) · [20,480장 실험 배포 원장](controlled-202612/README.md) · [최종 발표 대본과 슬라이드](../project-page/final-presentation.md)
 
 현재 온라인 구성은 [기술 문서](../README.md)와 [실행 명세](../../models/online/current.json)에서 확인한다. 아래 문서는 해당 시점의 입력·모델·정책에서 얻은 결과다. 같은 프레임 수나 IoU 기준도 자료 역할·선별 창·모델 버전과 함께 해석한다.
 
+기존 기록의 `m-v6` 또는 `Medium v6 EMA (f0)`는 대회 원본 **B-ASMC**다. `m-v6-r4-20261202`처럼 날짜와 회차가 붙은 릴리스는 별도 가중치로 구분한다.
+
 ## 실험을 고르는 기준
 
-- **배포 모델의 근거**는 [20,480장 실험](controlled-202612/README.md)의 누적 GP 3회차를 확인한다. [15,000장 비교](study-index/README.md)는 다른 계보다.
+- **온라인 배포 모델**은 [B-ASMC / 20K-NEW / CUM / GP-R3](controlled-202612/README.md)다. B0에서 출발한 [15K-NEW와 15K-POOL](study-index/README.md)은 후보 재검토 범위와 학습 조건이 서로 다르다.
 - **특징 후보의 효과**는 인지모델을 고정한 [입력 제거 실험](drivable-features-20261218/README.md)에서 확인한다. 검수한 오류 수와 재학습 후 차선 IoU를 구분한다.
 
 ## 12월 · 차선 품질 추정과 검수
@@ -32,9 +34,9 @@
 | 시점 | 질문과 근거 |
 |---|---|
 | **12월 18일 · 주행가능영역과 GP 입력** | [11개 인지모델의 분할 재평가와 28·26·25·27열 선별 비교](drivable-features-20261218/README.md). 논문용 15K-NEW 부모를 고정한 사후 분석이다. 좌우 면적 비율을 뺀 26열과 관련 세 열을 모두 뺀 25열은 독립 검증 후보로 남겼다. |
-| **12월 8일 · m-v6 독립 3회** | 각 묶음에서 같은 m-v6로 시작했다. 같은 검수량에서 GP 11,907장, 무작위 4,827장의 중요 오류를 찾았다. 독립 3회 평균 IoU는 RF 67.07%로 가장 높았다. [회차별 비교](../project-page/independent-study.md) · [독립 원수치](../../scripts/experiments/cumulative_corrected_20261208/results/independent.csv) |
+| **12월 8일 · B-ASMC 독립 3회** | 각 묶음에서 같은 B-ASMC로 시작했다. 같은 검수량에서 GP 11,907장, 무작위 4,827장의 중요 오류를 찾았다. 독립 3회 평균 IoU는 RF 67.07%로 가장 높았다. [회차별 비교](../project-page/independent-study.md) · [독립 원수치](../../scripts/experiments/cumulative_corrected_20261208/results/independent.csv) |
 | **12월 8일 · 방식별 누적 3단계** | 1회차를 재사용한 뒤 각 방식의 직전 모델을 두 번 갱신했다. GP는 마지막 시험 IoU 69.09%, 같은 예산의 무작위는 68.64%였다. [누적 곡선](../../scripts/experiments/cumulative_corrected_20261208/results/cumulative_curve.png) · [최종·기존셋 원수치](../../scripts/experiments/cumulative_corrected_20261208/results/cumulative.csv) |
-| **12월 5일 일반도로 재검증** | [검수 정책·고정 검증셋·회차별 실험 계획](비교차로_환경임계_회차평가_20261205.md). 원 m-v6에서 시작하는 무작위·OLS·RF·GP의 3회 비교, 1회차 GP·무작위 결과와 추가 수집량. |
+| **12월 5일 일반도로 재검증** | [검수 정책·고정 검증셋·회차별 실험 계획](비교차로_환경임계_회차평가_20261205.md). B-ASMC에서 시작하는 무작위·OLS·RF·GP의 3회 비교, 1회차 GP·무작위 결과와 추가 수집량. |
 | **12월 2일 이전 버전·통제 조건 추가 검증** | [17학습·새432장·열린2,160장 전이](초기모델과_선별목표_추가검증_20261202.md). 원래v6의 인공90:10 후보·128장·세 쌍에서 악천후 +4.777%p·전체 +3.254%p. 넓은 풀의 GP 우위는 미확인, 추가안 실패도 보존하며 운영 r4 유지. [전체 그림·영어 문장·실제GT](../baselines/early_stage_selection_20261202/START_HERE.md) |
 | **12월 2일 균형 선별·동일 예산·r4 갱신** | [7군 재학습·6날씨×24시간 확인](환경균형_선별과_동일예산_재학습_20261202.md). 새2,160장 조건 균등 IoU0.73514→0.75233, replay-only0.74220. 환경 균형/GP의 전체 IoU 우위는 미확인, 근거리 오류는 별도 차이. GP MAE0.04133·10% 예산20.72% 대10.04%, 새 native ROS 쌍·정상 복귀·정확 재생과 웹페이지 인계까지 완료. [공개 수치·그림·한계](../baselines/downstream_validation_20261202/START_HERE.md) |
 | **12월 1일 간소 군집·개별IoU** | [1차 후보와 미채택 근거](환경군집과_개별_IoU_기준_20261201_1차.md) · [RGB4·3~5군집과 공통 구현](환경군집과_개별_IoU_기준_20261201.md). 두 차례 동결 후 각 새960장에서 미채택, 당시 op2 유지. 사용자 야간0.5 가설·공통/조건부 대조·실제ROS 기능·과거자료 재개방 이력을 분리했다. [표·그림·실제GT 사례](../baselines/compact_environment_20261201/START_HERE.md) |

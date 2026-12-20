@@ -1,12 +1,12 @@
-# 20480-MV6 · CURVE 실험과 가중치
+# B-ASMC / 20K-NEW · CURVE 실험과 가중치
 
-이 원장의 `baseline`과 `GPr3`는 20,480장 m-v6 실험의 표기다. 15,000장·30m 실험의 B0와 GP3는 별도 가중치다. [두 실험의 ID와 평가 지표](../study-index/README.md)
+이 원장의 `baseline`과 `GPr3`는 각각 B-ASMC와 B-ASMC / 20K-NEW / CUM / GP-R3를 가리킨다. 15,000장·30m 실험의 B0와 GP3는 별도 가중치다. [세 실험의 ID와 평가 지표](../study-index/README.md)
 
-[발표용 분석](../../project-page/independent-study.md)에서 두 설계를 나란히 볼 수 있다. 독립 실험은 회차마다 같은 원본 m-v6에서 시작하고, 누적 실험은 방식별 직전 모델을 이어간다. 아래 원장에는 같은 회차의 검수량, 평가 분모와 가중치가 기록돼 있다.
+[발표용 분석](../../project-page/independent-study.md)에서 두 설계를 나란히 볼 수 있다. 독립 실험은 회차마다 같은 원본 B-ASMC에서 시작하고, 누적 실험은 방식별 직전 모델을 이어간다. 아래 원장에는 같은 회차의 검수량, 평가 분모와 가중치가 기록돼 있다.
 
 ## 발표·웹사이트의 인지모델 표기
 
-`baseline`은 원본 m-v6의 EMA 체크포인트다. 누적 실험의 차선 인지모델은 **데이터 선별 방식 + 누적 회차**로 표시한다. 각 단계의 최종 가중치는 18,000스텝 체크포인트다.
+`baseline`은 원본 B-ASMC의 EMA 체크포인트다. 누적 실험의 차선 인지모델은 **데이터 선별 방식 + 누적 회차**로 표시한다. 각 단계의 최종 가중치는 18,000스텝 체크포인트다.
 
 | 선별 방식 | 신규 4,096장 | 누적 8,192장 | 누적 12,288장 |
 |---|---|---|---|
@@ -23,14 +23,14 @@
 |---|---|
 | 교정 GT 독립 12건, 선별·시험 점수와 해시 | [공식 결과 원장](../../../scripts/experiments/three_round_corrected_20261207/results/), [품질 추정 결과](../../../sites/showcase/dist/results/quality-diagnostics.csv) |
 | 누적 12개 평가 지점, 검수 당시 부모별 오류와 기존셋 유지 성능 | [누적 시험·유지 성능](../../../scripts/experiments/cumulative_corrected_20261208/results/cumulative.csv) · [부모별 선별 결과](../../../scripts/experiments/cumulative_corrected_20261208/results/cumulative_selection.csv) · [체크포인트 계보](cumulative-weights.csv) |
-| m-v6 원본, 12개 최종본, 12개 10k 중간본 | [인지 가중치 ZIP](https://github.com/ahnsh03/2026-2-CURVE/releases/download/curve-independent-20261208/independent-perception.zip), [모델별 SHA-256와 ZIP 안의 경로](independent-weights.csv) |
+| B-ASMC 원본, 12개 최종본, 12개 10k 중간본 | [인지 가중치 ZIP](https://github.com/ahnsh03/2026-2-CURVE/releases/download/curve-independent-20261208/independent-perception.zip), [모델별 SHA-256와 ZIP 안의 경로](independent-weights.csv) |
 | 도로 5분할 × OLS·RF·GP, 학습 및 보정 ID, 순위 보정값 | [선별기 ZIP](https://github.com/ahnsh03/2026-2-CURVE/releases/download/curve-independent-20261208/independent-selectors.zip) |
 | 61,417프레임의 예측·사후 정답·선택 ID, 특징, 체크포인트별 시험값 | [독립 실험 수치 ZIP](https://github.com/ahnsh03/2026-2-CURVE/releases/download/curve-independent-20261208/independent-evidence.zip) |
 | 고정 입력 목록과 실험 당시 공개 가능한 소스 사본 | [프로토콜 ZIP](https://github.com/ahnsh03/2026-2-CURVE/releases/download/curve-independent-20261208/independent-protocol.zip), [고정 조건](../../../scripts/experiments/three_round_corrected_20261207/locked/experiment.json) |
 | 후보 IoU 추정·선별·학습·평가 소스 | [독립 실행](../../../scripts/experiments/three_round_corrected_20261207/), [누적 실행](../../../scripts/experiments/cumulative_corrected_20261208/), [특징 수 개발 비교](../../../scripts/experiments/curve_feature_width_20261207/) |
 | 온라인 시연에 쓰는 모델 | [모델 카탈로그](../../../models/catalog.json), [온라인 모니터 버전과 용도](../../project-page/monitor.md) |
 
-인지·선별기·프레임 수치·프로토콜 ZIP과 추가 학습 원장은 같은 저장소의 [GitHub Release](https://github.com/ahnsh03/2026-2-CURVE/releases/tag/curve-independent-20261208)에 있다. 발표에 필요한 집계는 일반 `git clone`으로도 볼 수 있다. 릴리스에는 원본 주행 영상 대신 해시로 식별한 표본과 파생 수치를 담았다. m-v6 원본 체크포인트와 각 10k·18k 인지 모델은 같은 ZIP에 있다. ZIP마다 내부 파일의 SHA-256을 실었다. 원본 절대 경로가 적힌 실행 기록은 당시의 마운트 구성을 나타낸다. 학습용 마운트와 로컬 환경 변수는 연구자의 환경에서 설정한다.
+인지·선별기·프레임 수치·프로토콜 ZIP과 추가 학습 원장은 같은 저장소의 [GitHub Release](https://github.com/ahnsh03/2026-2-CURVE/releases/tag/curve-independent-20261208)에 있다. 발표에 필요한 집계는 일반 `git clone`으로도 볼 수 있다. 릴리스에는 원본 주행 영상 대신 해시로 식별한 표본과 파생 수치를 담았다. B-ASMC 원본 체크포인트와 각 10k·18k 인지 모델은 같은 ZIP에 있다. ZIP마다 내부 파일의 SHA-256을 실었다. 원본 절대 경로가 적힌 실행 기록은 당시의 마운트 구성을 나타낸다. 학습용 마운트와 로컬 환경 변수는 연구자의 환경에서 설정한다.
 
 ### GPU 없이 발표 수치 확인하기
 
@@ -62,7 +62,7 @@ python3 scripts/experiments/curve_release/verify_outcomes.py curve-artifacts
 
 ### 인지 가중치 한 개로 차선 마스크 만들기
 
-저장소가 쓰는 PyTorch·OpenCV 환경에서 아래 예시는 독립 2회차 GP가 선별한 데이터로 재학습한 **차선 인지모델**을 CPU로 실행한다. 출력 PNG는 원본 이미지와 같은 크기의 클래스 ID 맵이다(0 배경, 1 흰색 차선, 2 황색 차선, 3 정지선). 기본 m-v6의 `baseline/best_mean.pt`는 `--weights ema`를 사용한다. 저장소에 있는 RGB 한 장에 대해 공개 원본과 12개 독립 최종본, 12개 중간본 모두 실제 CPU 추론을 확인했다.
+저장소가 쓰는 PyTorch·OpenCV 환경에서 아래 예시는 독립 2회차 GP가 선별한 데이터로 재학습한 **차선 인지모델**을 CPU로 실행한다. 출력 PNG는 원본 이미지와 같은 크기의 클래스 ID 맵이다(0 배경, 1 흰색 차선, 2 황색 차선, 3 정지선). 기본 B-ASMC의 `baseline/best_mean.pt`는 `--weights ema`를 사용한다. 저장소에 있는 RGB 한 장에 대해 공개 원본과 12개 독립 최종본, 12개 중간본 모두 실제 CPU 추론을 확인했다.
 
 ```bash
 git submodule update --init third_party/TwinLiteNetPlus

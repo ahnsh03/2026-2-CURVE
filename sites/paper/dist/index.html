@@ -438,7 +438,7 @@
           </section>
           <section id="findings" aria-labelledby="findings-title">
             <h3 id="findings-title">How does GP compare with other selectors?</h3>
-            <p>In an earlier experiment with the m-v6 lane model, we compared GP with random sampling, ordinary least squares (OLS) and random forest (RF). Each method reviewed 4,096 frames in each of three collections. This study used the full lane mask and evaluated retraining across 432 road, weather and hour combinations.</p>
+            <p>In an earlier experiment with our original lane model, B-ASMC (TwinLiteNet+ Medium v6), we compared GP with random sampling, ordinary least squares (OLS) and random forest (RF). Each method reviewed 4,096 frames in each of three collections. This study used the full lane mask and evaluated retraining across 432 road, weather and hour combinations.</p>
             <!-- BEGIN comparison results -->
             <p>We use the <strong>Gaussian process (GP)</strong> in the live monitor because it estimated lane IoU most accurately on 40,937 new frames. Ordinary least squares (OLS) and random forest (RF) used the same 28 inputs. Random sampling chose frames without a quality estimate.</p><div class="table-wrap"><table>
               <caption>Four selectors under the same budget. Bold marks the best observed value in each row.</caption>
@@ -450,7 +450,7 @@
               </tbody>
             </table></div><p>Across 12,288 reviews per method, GP found <strong>11,907</strong> important error frames and random sampling found <strong>4,827</strong>. RF found the most errors and had the highest mean test IoU when all three rounds restarted from the same lane model.</p>
             <!-- END comparison results -->
-            <details class="result-detail" id="quality"><summary>IoU estimation accuracy on the two new m-v6 drives</summary>
+            <details class="result-detail" id="quality"><summary>IoU estimation accuracy on two new drives with B-ASMC</summary>
             <!-- BEGIN quality results -->
             <p>The Gaussian process (GP) had the smallest frame-level mean absolute error in all three collections. On the two new drives the score was within 0.10 IoU of the measured overlap on <strong>32,351 of 40,937 frames (79.0%)</strong>. Mean absolute error was 0.0623. For 90% of frames, the estimate was within 0.137 of measured IoU.</p>
             <figure class="study-chart"><a href="results/independent/estimated-vs-measured.svg"><img src="results/independent/estimated-vs-measured.svg" width="560" height="365" loading="lazy" alt="Density plot of predicted and measured lane IoU for the two new drives. Frames concentrate near the agreement diagonal. GP mean absolute error 0.0623."></a><figcaption>One square groups frames with similar predicted and measured IoU. Darker squares contain more frames. On the dashed diagonal the estimate equals the later measurement. The two dotted lines mark estimates within 0.10 of the measured IoU.</figcaption></figure>
@@ -536,7 +536,7 @@
             <p class="source"><a href="results/independent/stratum-review.csv" download>Counts for all five collection conditions (CSV)</a></p></details>
             <!-- END review results -->
             <!-- BEGIN retraining results -->
-            <p>We retrained one copy of m-v6 per selector and collection. All nine learned selections beat their matched random baseline. RF led in collection 1, GP in collection 2 and OLS in collection 3.</p>
+            <p>We retrained one copy of B-ASMC per selector and collection. All nine learned selections beat their matched random baseline. RF led in collection 1, GP in collection 2 and OLS in collection 3.</p>
             <figure class="study-chart"><a href="results/independent/retraining-gain.svg"><img src="results/independent/retraining-gain.svg" width="580" height="265" loading="lazy" alt="Lane IoU gains over random selection, in percentage points. Collection 1 OLS 3.06, RF 3.52, GP 2.74; Collection 2 OLS 1.77, RF 2.07, GP 2.16; Collection 3 OLS 1.51, RF 1.18, GP 1.42."></a><figcaption>Each row shows the smallest to largest gain among OLS, RF and GP. The three dots are the observed results. Nearby scores can overlap. Zero is that collection’s random baseline.</figcaption></figure>
             <div class="table-wrap"><table>
               <caption>Final lane IoU (%) on the same 2,160 held-out frames</caption>
@@ -591,7 +591,7 @@
             </details>
             <details class="result-detail"><summary>Using GP estimates to audit existing labels</summary>
             <h4 id="label-audit">Finding and correcting inconsistent training labels</h4>
-            <p>When we checked the earlier m-v6 study labels, we found that some lane markings were missing. In this image, a reviewer added ten visible dashes to the label. When we later tested the GP on the same data, it selected this frame for review. Its estimated IoU was much higher than the IoU measured with the original label. Switch labels below to see how the same prediction scores against each one.</p>
+            <p>When we checked the labels from the earlier B-ASMC study, we found that some lane markings were missing. In this image, a reviewer added ten visible dashes to the label. When we later tested the GP on the same data, it selected this frame for review. Its estimated IoU was much higher than the IoU measured with the original label. Switch labels below to see how the same prediction scores against each one.</p>
             <!-- BEGIN audit results -->
             <fieldset class="audit-pair" id="junction-reference">
             <legend id="frame-reference">Compare labels for the same prediction</legend>
