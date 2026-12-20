@@ -136,7 +136,9 @@ def simulate(name, rows, gp, x, env, model, cal, audit, enable, folder):
         next_at += 0.2
         i = len(trace)
         src = monitor.latest_frame()
-        digest = selected[i]["sha256"]
+        source = selected[i]
+        digest = source["sha256"]
+        check(src["metadata"]["received_utc"] == source["stamp"], "source timestamp")
         check(hashlib.sha256(src["data"]).hexdigest() == digest, "RGB schedule")
         points[src["source_id"]] = x[i]
         acq = history.preview(x[i])
@@ -164,7 +166,11 @@ def simulate(name, rows, gp, x, env, model, cal, audit, enable, folder):
         commit_pending()
         trace.append(
             dict(
+                # The review tick can use an earlier retained RGB.
                 sec=t,
+                source_sec=source["sec"],
+                source_stamp=source["stamp"],
+                source_sha256=digest,
                 group=int(env["group"][i]),
                 cut=float(env["cut"][i]),
                 mu=float(mu[i]),

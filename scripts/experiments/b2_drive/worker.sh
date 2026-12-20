@@ -19,16 +19,32 @@ else
   gp="$run/gp22"
   ref=GP_cal.npz
 fi
-for artifact in "$rules" "$protocol" "$model"/{complete.json,checkpoint.pt} "$gp"/{joint_gp.npz,calibration.json,"$ref"}; do
-  [[ -f "$artifact" && -r "$artifact" ]] || { echo "Missing B2 artifact: $artifact" >&2; exit 1; }
+mounts=()
+mount_input() {
+  local path
+  path=$(realpath -e -- "$1")
+  if [[ "$3" == d ]]; then
+    [[ -d "$path" && -x "$path" ]]
+  else
+    [[ -f "$path" && -r "$path" ]]
+  fi
+  mounts+=(--mount "type=bind,src=$path,dst=$2,readonly")
+}
+[[ -f "$PWD/scripts/experiments/b2_drive/b2_worker.py" ]]
+[[ -f "$model/checkpoint.pt" && -r "$model/checkpoint.pt" ]]
+[[ -f "$model/complete.json" && -r "$model/complete.json" ]]
+mount_input "$PWD" /repo d
+mount_input "$rules" /rules/candidate_policy.json f
+mount_input "$protocol" /runout/protocol.json f
+mount_input "$model" /runout/B1-C5 d
+for file in joint_gp.npz calibration.json "$ref"; do
+  mount_input "$gp/$file" "/gp/$file" f
 done
 src=/repo/scripts/experiments
 paths="/repo/src:/repo/ros/src/data_collection/src:$src/b2_drive:$src/b2_review:$src/b1_30m:$src/quality_inputs_20261219:$src/disagreement_20261219:$src/iou_first_20261219:$src/gp22_20261219"
 exec docker run --rm --pull=never --network none --gpus all --read-only --cap-drop ALL \
   --security-opt=no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,size=512m \
-  -i -w /repo -v "$PWD:/repo:ro" -v "$rules:/rules/candidate_policy.json:ro" \
-  -v "$protocol:/runout/protocol.json:ro" -v "$model:/runout/B1-C5:ro" \
-  -v "$gp/joint_gp.npz:/gp/joint_gp.npz:ro" -v "$gp/$ref:/gp/$ref:ro" \
-  -v "$gp/calibration.json:/gp/calibration.json:ro" \
+  -e B2_CUDA_GRAPH="${B2_CUDA_GRAPH:-1}" \
+  -i -w /repo "${mounts[@]}" \
   -e HOME=/tmp -e OMP_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=2 -e PYTHONPATH="$paths" \
   "${B2_GPU_IMAGE:-ml-perception:rtx50-cu128}" python3 -Bu "$src/b2_drive/b2_worker.py" "${args[@]}"

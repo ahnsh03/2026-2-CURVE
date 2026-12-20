@@ -1,6 +1,6 @@
 # B2-5C와 B2-GP22 연구용 관찰기
 
-[6단위 검증 결과](../../../docs/experiments/b2-review/drive.md) · [모델 식별표](../../../config/b2_models.json) · [진입·종료와 추가 검수 기준](candidate_policy.json)
+[9A~9D 최적화 결과와 측정 조건](../../../docs/experiments/b2-review/runtime/README.md) · [6단위 검증 결과](../../../docs/experiments/b2-review/drive.md) · [모델 식별표](../../../config/b2_models.json) · [진입·종료와 추가 검수 기준](candidate_policy.json)
 
 ## 팀 공유용 B2 시연
 
@@ -14,6 +14,39 @@ bash scripts/experiments/b2_drive/worker.sh --example
 ```
 
 [샘플 한 장](../../../models/examples/front.png)을 JPEG 품질 90으로 변환해 추론한다. RTX 5070 Ti로 확인한 추정 IoU는 약 0.704, 외관별 기준은 0.50, 검수 점수는 0이었다. 픽셀 수는 배경·흰 차선·황색 차선·정지선·노면 기호 순이다. 시뮬레이터 제어와 클립 저장은 하지 않는다.
+
+### B2 단건 추론과 저장 확인
+
+- [입력 특징](b2_features.py)은 기존 30 m GP22의 22열과 같은 순서를 유지한다. 환경 분류에 필요한 보닛·상단 좌우의 RGB 통계 12개만 계산한다. GPU에서 클래스 다섯 개를 모두 정규화하고 흰색·황색만 차선에 포함한다.
+- [CUDA Graph](b2_runtime.py)는 고정 크기 단건 추론에서 인지모델 실행 순서를 재사용한다. 첫 요청 때 일반 실행과 두 출력 텐서를 비교한다. 성공하면 표준 오류에 `B2 CUDA Graph verified`를 남긴다. 캡처를 지원하지 않거나 값이 다르면 해당 세션은 일반 실행을 유지한다. 비교할 때는 아래 실행 명령 앞에 `B2_CUDA_GRAPH=0`을 붙인다. 워커는 요청을 하나씩 처리하고 현재 결과를 모두 소비한 뒤 다음 원본을 받는다.
+- 녹화 확인용으로 최근 512건의 22열을 세션과 원본 ID에 연결한다. 같은 원본을 중복 확인하거나 기한이 지났으면 `recorded_anchor_committed=false`로 응답한다. `failed_acquisition_commits`와 `review/acquisition_commits.jsonl`을 확인한다. 조건부 정보량에 반영하는 최근 검수 대상은 최대 16개다.
+
+## Camera-1을 20 Hz로 받는 B2 연구용 모니터
+
+[관찰기](monitor.py)는 B2-5C 30 m와 B2-GP22를 예열하고 ROS의 전방 JPEG만 구독한다. 화면과 판정에 같은 원본·마스크·점수를 쓴다. 기본 배포 설정과 주행 제어는 유지된다. 기존 [ROS 연결 절차](../../../docs/guides/온라인_녹화_실행.md)에서 브리지와 Camera-1을 준비한다. 이미 실행 중인 브리지는 그대로 쓴다.
+
+1. F3에서 Camera-1 주기를 0.05초로 맞춘다. [단일 카메라 예시](../../../config/morai/b2_camera20.json)는 1280×720, FOV 90°, JPEG 90, ROS 1, `/image_jpeg/compressed`, frame ID `Camera-1`이다. 다른 센서를 함께 쓰면 전체 센서 목록을 덮어쓰지 않도록 카메라 항목만 수정한다. 모니터는 센서 주기를 원격 변경하지 않는다.
+2. 호스트에서 OpenCV·NumPy·Pillow를 사용할 수 있는 Python과 로컬 GPU·ROS 이미지를 준비한다. 기본 ROS 컨테이너는 `data-flywheel-monitor`다. 다른 브리지에는 `--ros-container 이름`을 쓴다. 별도 구독기가 해당 컨테이너의 네트워크를 공유한다.
+3. 저장소 루트에서 아래 명령으로 시작한다. 출력 상위 폴더는 저장소 밖에 둔다. 각 실행은 고유한 하위 폴더를 만든다.
+
+```bash
+source config/local.env
+python3 -B scripts/experiments/b2_drive/monitor.py --output "${ML_SHADOW_ROOT:?}/b2"
+```
+
+[로컬 화면](http://127.0.0.1:8766/)에서 D 키로 상세 모드를 전환한다. [상태](http://127.0.0.1:8766/state)에서 수신 및 채점 빈도, 입력 만료, 메모리 버퍼 조기 제거와 저장 제한을 확인한다. 기본 시계는 ROS 구독기 수신 시각이다. 카메라 헤더와 호스트 시각이 동기화됐을 때만 `--sync-clock`을 쓴다. 화면의 AGE는 생성 시점 기준이다. 브라우저에 표시될 때까지 걸리는 시간은 별도 측정한다.
+
+- 기본값 `--cadence arrival`은 [도착한 원본 수와 경과시간](b2_cadence.py)으로 채점할 한 장을 정한다. 첫 원본은 바로 처리한다. 이후 100 ms 주기를 기준으로 새 원본 두 장이 도착하면 최신 한 장만 쓴다. 한 장만 도착하면 예정 시각에서 80 ms 뒤와 직전 요청에서 150 ms 뒤 중 더 이른 시각까지 기다린다. 대기 중 새 원본이 오면 다시 판단한다. 요청 간격은 최소 90 ms이고 한 주기를 놓치면 기준 시각을 다시 잡는다.
+- 최근 10개 수신 간격 기준 15 Hz 미만이거나 85 ms 이상 간격이 두 번 연속 발생하면 두 번째 장 대기를 해제한다. 18 Hz 이상으로 복귀하면 다시 적용한다. 300 ms 넘게 입력이 없으면 카메라 중단을 표시하고 재수신 때 주기를 새로 측정한다. `/state`에서 `recent_camera_hz`, `input_warning`, `camera_resumes`를 확인한다. D 키 전환 중에는 새 모드의 첫 영상이 준비될 때까지 기존 화면을 유지한다.
+- 카메라가 20 Hz보다 계속 느리거나 도착 간격이 불규칙하면 `--cadence timer`로 비교할 수 있다. 이 방식은 100 ms마다 당시 최신 원본을 택한다. 두 방식 모두 새 영상만 채점한다. 선택한 방식은 `/state`, `observer_configuration.json`, `rates.json`의 `cadence`에 남는다.
+- 카메라 원본을 5초간 RAM에 보관한다. 64 MiB에 먼저 도달하면 오래된 영상부터 제거하고 `ring_byte_evictions`에 센다. 인지·GP·자동 검수와 화면 목표는 각각 10 Hz다. 150 ms를 넘긴 입력은 새로 채점하지 않는다. 새 결과마다 한 번만 판정한다.
+- B2 점수 0.7305 이상 2회에 진입하고 0.65745 미만 3회에 해제한다. GT Audit은 기본 꺼짐이며 `--audit`으로 켠다. 앞 5초와 뒤 최대 10초를 포함해 클립당 최대 30초다. 오류가 지속되면 다음 클립으로 이어진다. 세션의 원본은 최대 2 GiB이며 디스크 여유 20 GiB를 남긴다.
+- [기록기](../../../src/quality_estimation/scored_recording.py)는 클립 내 채점 원본 전부와 진입 점수 이상인 각 원본 수신 시각의 전후 250 ms에 들어온 JPEG를 보관한다. 한 클립 안에서는 원본별 한 장만 쓴다. 후행 경계에 늦게 도착한 판정 때문에 종료 시각부터 약 2.25초 동안 추가 판정을 반영한 뒤 목록을 확정한다. 디스크가 밀리면 쓰기 시간도 더 걸린다. 대기 중에는 디스크에 RGB를 쓰지 않는다.
+- [쓰기 대기열](../../../src/quality_estimation/queued_recording.py)은 JPEG 64 MiB와 전체 작업 512개를 상한으로 둔다. 그중 8개는 선택 기록·마감용이다. 5초 RAM 버퍼와 별도다. 원본과 선택 기록을 순서대로 쓴 뒤 검수 대상 확인을 요청한다. 대기열이나 용량이 부족하면 화면의 WRITE BLOCKED와 `recording_blocked_reason`에서 확인한다. `--sync-writes`로 동기 쓰기와 비교할 수 있다.
+- 종료할 때 구독 해제, 진행 중인 저장, 검수 확인, 클립 확정을 마칠 때까지 기다린다. `rates.json`에서 `writer_pending_jobs`, `writer_pending_bytes`, `acquisition_commits_pending`, `failed_acquisition_commits`가 0이고 `writer_error`와 `recording_blocked_reason`이 비어 있는지 확인한다. 동기 쓰기에서는 대기열 항목이 생기지 않는다.
+- Ctrl+C 또는 `--seconds 120` 등으로 종료하면 세션의 `rates.json`과 `archive/events/review.html`을 확인한다. 5 Hz는 채점 원본의 매 두 번째 장, 10 Hz는 채점 원본 전부, 저장 전체는 미채점 보강분까지 보여 준다. 실제 간격은 수신 상태에 따라 달라진다. HTML을 옮길 때는 클립 폴더도 함께 옮긴다. 세션 경로를 인자로 `python3 -B scripts/experiments/b2_drive/b2_review_page.py`를 실행하면 확정된 클립으로 페이지를 다시 만들 수 있다.
+
+ROS 없이 확인하려면 같은 명령에 `--replay "$JPEG_DIR"`를 추가한다. 폴더 안의 JPEG를 파일명 순으로 20 Hz에 맞춰 읽고 `CONTROLLED_FIXTURE.json`을 남긴다. 재생 시각으로 실주행의 카메라 지연이나 IoU 정확도를 판단할 수 없다.
 
 ## 재현 범위
 

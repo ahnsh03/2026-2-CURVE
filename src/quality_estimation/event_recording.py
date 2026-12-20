@@ -139,7 +139,7 @@ class ClipRecorder:
             return True
         self.episodes += 1
         destination = self.root / ('episode_' + str(self.episodes).zfill(5))
-        destination.mkdir()
+        self._open(destination)
         self.active = dict(destination=destination, start=float(elapsed), until=elapsed + self.post,
                            triggers=[event], rows=[], bytes=0)
         for frame in list(self.ring):
@@ -148,17 +148,21 @@ class ClipRecorder:
             self._write(frame)
         return self.active is not None
 
+    def _open(self, destination):
+        destination.mkdir()
+
     def _write(self, frame):
+        if not self._store_frame(self.active, frame):
+            self._finish(self.stopped_reason)
+
+    def _store_frame(self, state, frame):
         data = frame['data']
         if self.total + len(data) > self.max_bytes:
             self.stopped_reason = 'event_byte_limit'
-            self._finish(self.stopped_reason)
-            return
+            return False
         if shutil.disk_usage(self.root).free < self.min_free:
             self.stopped_reason = 'low_disk'
-            self._finish(self.stopped_reason)
-            return
-        state = self.active
+            return False
         name = 'frame_' + str(len(state['rows'])).zfill(6) + '.jpg'
         path = state['destination'] / name
         with path.open('xb') as stream:
@@ -167,11 +171,15 @@ class ClipRecorder:
                                   bytes=len(data), receiver_elapsed_seconds=frame['elapsed'], **frame['metadata']))
         state['bytes'] += len(data)
         self.total += len(data)
+        return True
 
     def _finish(self, reason):
         if self.active is None:
             return
-        state = self.active
+        self._seal(self.active, reason)
+        self.active = None
+
+    def _seal(self, state, reason):
         rows = state['rows']
         (state['destination'] / 'frames.jsonl').write_text(''.join(json.dumps(r, allow_nan=False) + '\n' for r in rows))
         receipt = dict(version='rgb-review-clip-1', reason=reason, triggers=state['triggers'],
@@ -182,7 +190,6 @@ class ClipRecorder:
                        original_bytes_preserved=True, emits_vehicle_commands=False)
         atomic_json(state['destination'] / 'clip.json', receipt)
         self.events.append(dict(status='recorded', episode=state['destination'].name, receipt=receipt))
-        self.active = None
 
     def close(self):
         self._finish('receiver_stopped')

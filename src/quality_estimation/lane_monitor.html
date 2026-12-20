@@ -21,7 +21,8 @@ output { position:absolute; inset:0; display:grid; place-content:center; backgro
 </main>
 <script>
 'use strict';
-const image = document.querySelector('img');
+let image = document.querySelector('img');
+let pending;
 const button = document.querySelector('button');
 const notice = document.querySelector('output');
 let debug = location.pathname === '/debug';
@@ -30,7 +31,38 @@ function updateView() {
   clearTimeout(retry);
   button.setAttribute('aria-pressed', String(debug));
   button.textContent = debug ? '[D] MAIN' : '[D] DEBUG';
-  image.src = debug ? '/debug.mjpg' : '/stream.mjpg';
+  const path = debug ? '/debug.mjpg' : '/stream.mjpg';
+  if (!document.querySelector('main[data-buffer-view]') || !image.naturalWidth || !notice.hidden) {
+    image.src = path;
+    return;
+  }
+  // Keep the last live stream visible until the next mode has a decoded JPEG.
+  if (pending) {
+    pending.onload = pending.onerror = null;
+    pending.removeAttribute('src');
+    pending = null;
+  }
+  if (image.getAttribute('src') === path) return;
+  const next = pending = new Image();
+  next.alt = image.alt;
+  next.onload = () => {
+    if (pending !== next) return;
+    const old = image;
+    next.onload = old.onload;
+    next.onerror = old.onerror;
+    old.onload = old.onerror = null;
+    old.replaceWith(next);
+    image = next;
+    pending = null;
+    notice.hidden = true;
+    old.removeAttribute('src');
+  };
+  next.onerror = () => {
+    if (pending !== next) return;
+    pending = null;
+    image.onerror();
+  };
+  next.src = path;
 }
 image.onload = () => { notice.hidden = true; };
 image.onerror = () => {

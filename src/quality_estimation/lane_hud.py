@@ -221,6 +221,12 @@ def recording_detail(draw, status, fresh):
     error = status.get("recording_blocked_reason") or status.get("last_error")
     if error:
         message = str(error).replace("_", " ")[:35]
+    elif status.get("input_warning"):
+        message = (
+            "Camera paused"
+            if status["input_warning"] == "camera_paused"
+            else f"Low camera rate  {status['recent_camera_hz']:.1f} Hz"
+        )
     elif status.get("recording"):
         message = (
             "Writing original RGB to disk" if fresh else "Clip open / waiting for input"
@@ -235,7 +241,14 @@ def recording_detail(draw, status, fresh):
         message = f"Entry hits  {status['recording_entry_hits']} / {status['recording_entry_required']}"
     else:
         message = "RAM buffer only"
-    text(draw, 890, 625, message, 16, AMBER if error else MUTED)
+    text(
+        draw,
+        890,
+        625,
+        message,
+        16,
+        AMBER if error or status.get("input_warning") else MUTED,
+    )
     for i, (title, k) in enumerate(
         [
             ("Clips", "episodes"),

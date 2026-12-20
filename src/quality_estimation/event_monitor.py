@@ -19,7 +19,8 @@ from .label_acquisition import AuditTrigger
 
 class EventOnlyMonitor:
     def __init__(self,output,service_context,recording_policy,audit_policy,review_policy,
-                 *,minimum_free_bytes=20*1024**3,maximum_bytes=2*1024**3,enable_gt_audit=False):
+                 *,minimum_free_bytes=20*1024**3,maximum_bytes=2*1024**3,enable_gt_audit=False,
+                 capture_scored=False,writer_queue_bytes=0):
         self.output=Path(output)
         self.output.mkdir(parents=True,exist_ok=False)
         (self.output/'archive').mkdir();(self.output/'review').mkdir()
@@ -51,8 +52,20 @@ class EventOnlyMonitor:
             raise ValueError('continuous event recording needs a lower finite exit score and clear-frame count')
         self.failure_active=False;self.clear_hits=0;self.continuations=0;self.pending_commits=deque()
         self.lock=threading.RLock();self.started=time.monotonic();self.archive_id='event_'+uuid.uuid4().hex
-        self.recorder=ClipRecorder(self.output/'archive/events',minimum_free_bytes=minimum_free_bytes,
-                                   maximum_bytes=maximum_bytes)
+        self.capture_scored=capture_scored
+        limits=dict(minimum_free_bytes=minimum_free_bytes,maximum_bytes=maximum_bytes)
+        if writer_queue_bytes and not capture_scored:
+            raise ValueError('queued recording requires scored capture')
+        self.queued = bool(writer_queue_bytes)
+        if capture_scored:
+            if self.queued:
+                from .queued_recording import QueuedScoredRecorder as ScoredRecorder
+                limits['queue_bytes']=writer_queue_bytes
+            else:
+                from .scored_recording import ScoredRecorder
+            self.recorder=ScoredRecorder(self.output/'archive/events',threshold=self.failure_gate.threshold,**limits)
+        else:
+            self.recorder=ClipRecorder(self.output/'archive/events',**limits)
         self.latest=None;self.last_prediction=None;self.prediction_source=None
         self.received=0;self.received_callbacks=0;self.latest_slot_overwrites=0
         self.scored=0;self.failures=0;self.audit_requests=0;self.stale=0
@@ -73,7 +86,9 @@ class EventOnlyMonitor:
         atomic_json(self.output/'review/context.json',dict(schema='event-only-review-1',
             service_context=service_context,perception_identity=self.identity,
             observer_implementation_sha256={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                for name in ['event_monitor.py','ros_event_monitor.py','lane_hud.py','lane_monitor.html','label_acquisition.py','event_recording.py']},
+                for name in ['event_monitor.py','ros_event_monitor.py','lane_hud.py','lane_monitor.html','label_acquisition.py','event_recording.py']
+                + (['scored_recording.py'] if capture_scored else [])
+                + (['queued_recording.py'] if self.queued else [])},
             bundle_manifest_sha256={'primary':self.bundle},
             event_policy_sha256=hashlib.sha256((self.output/'event_policy.json').read_bytes()).hexdigest(),
             exploration_policy_sha256=hashlib.sha256((self.output/'exploration_policy.json').read_bytes()).hexdigest(),
@@ -98,6 +113,7 @@ class EventOnlyMonitor:
     def tick(self,elapsed=None):
         elapsed=time.monotonic()-self.started if elapsed is None else elapsed
         with self.lock:
+            if self.capture_scored:self.recorder.advance(elapsed)
             while self.trend and self.trend[0][0]<elapsed-15:
                 self.trend.popleft()
             if self.recorder.active and elapsed>self.recorder.active['until']:
@@ -120,15 +136,26 @@ class EventOnlyMonitor:
 
     def _record(self,event,response,source,elapsed,*,audit=False,continuation=False):
         accepted=self.recorder.trigger(event,elapsed)
-        self.events.write(json.dumps(dict(event=event,recording_accepted=accepted),allow_nan=False)+'\n')
+        journal = self.recorder.journal if self.queued else None
+        args = (event, accepted, source['metadata'], source['elapsed'], response)
+        if journal is None:
+            self._journal(*args)
+        elif not journal(self._journal, *args):
+            accepted = False
         if accepted:
-            self.anchors.write(json.dumps(dict(source=source['metadata'],receiver_elapsed_seconds=source['elapsed'],
-                response=response,event=event),allow_nan=False)+'\n')
-            self.pending_commits.append(dict(source_id=source['source_id']))
             if audit:self.audit_gate.recorded(elapsed);self.audit_requests+=1
             elif continuation:self.continuations+=1
             else:self.failures+=1
         return dict(accepted=accepted,audit=audit,continuation=continuation,source_id=source['source_id'],event=event)
+
+    def _journal(self, event, accepted, metadata, elapsed, response):
+        self.events.write(json.dumps(dict(event=event,recording_accepted=accepted),allow_nan=False)+'\n')
+        if accepted:
+            self.anchors.write(json.dumps(dict(source=metadata,receiver_elapsed_seconds=elapsed,
+                response=response,event=event),allow_nan=False)+'\n')
+            # One producer appends only after both line-buffered files were written.
+            # The scoring thread alone consumes the head of this deque.
+            self.pending_commits.append(dict(source_id=event['sample_id']))
 
     def next_label_commit(self):
         with self.lock:return self.pending_commits[0]if self.pending_commits else None
@@ -162,11 +189,12 @@ class EventOnlyMonitor:
                 if not math.isfinite(float(pred[name])):raise ValueError('nonfinite live prediction')
             if not 0<=pred['interval90_lower']<=pred['interval90_upper']<=1:
                 raise ValueError('invalid live quality interval')
+            score=recording_priority(pred,self.review_policy)
+            if self.capture_scored:self.recorder.scored(source,pred,score)
             self.scored+=1;self.last_prediction=response;self.prediction_source=source
             self.trend.append((source['elapsed'],pred['estimated_iou'],pred.get('effective_predicted_IoU_cutoff')))
             self.latencies.append(elapsed-source['elapsed'])
             self.latencies=self.latencies[-2000:]
-            score=recording_priority(pred,self.review_policy)
             event=None;continuation=False
             was_active=self.continuous and self.failure_active
             if was_active:
@@ -233,7 +261,13 @@ class EventOnlyMonitor:
                 p50=latency[int((len(latency)-1)*.5)]if latency else None,
                 p95=latency[int((len(latency)-1)*.95)]if latency else None,
                 maximum=max(latency)if latency else None)
-            return dict(version='event-only-monitor-status-1',updated_utc=utc(),
+            extra={}
+            if self.capture_scored:
+                extra=dict(review_decisions=self.scored,recording_mode='scored_and_near_high',
+                    high_radius_ms=int(1000*self.recorder.radius),ring_byte_evictions=self.recorder.evictions,
+                    sealing_clips=len(self.recorder.sealing))
+            if self.queued:extra.update(self.recorder.metrics())
+            return dict(version='event-only-monitor-status-1',updated_utc=utc(),**extra,
                 joint_review_display=self.joint_display,
                 recording_entry_hits=self.failure_gate.hits,recording_entry_required=self.failure_gate.hits_required,
                 recording_exit_score=self.exit_score if self.continuous else None,

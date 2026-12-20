@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import os
 import sys
 import uuid
 from collections import OrderedDict
@@ -13,14 +14,15 @@ import cv2
 import numpy as np
 import torch
 from archive_input import check, read, sha
+from b2_features import B2Features
+from b2_runtime import GraphPerception, ReceiptWindow
 from eval_pair import load_net
 from infer import GP, ID, LIVE, POLICY, ROOT, load_gp
 
 from quality_estimation.compact_environment import CompactSceneEnvironment
-from quality_estimation.gp22_features import COLUMNS, GP22Features
+from quality_estimation.gp22_features import COLUMNS
 from quality_estimation.joint_review import JointReview
 from quality_estimation.live_service import LiveGPScorer
-from quality_estimation.review_features import ReviewFeatures
 from quality_estimation.shadow_worker import PersistentReviewScorer
 from quality_estimation.spatial_features import SpatialProfile
 from quality_estimation.spatial_gp import SpatialQualityGP
@@ -115,16 +117,14 @@ class B2Scorer(LiveGPScorer):
         self.scene_monitor = None
         self.scorer = self
         self.device = torch.device("cuda")
-        self.perception = SimpleNamespace(model=net)
+        graph = os.getenv("B2_CUDA_GRAPH", "1")
+        check(graph in ("0", "1"), "expected B2_CUDA_GRAPH=0 or 1")
+        self.perception = SimpleNamespace(
+            model=GraphPerception(net) if graph == "1" else net
+        )
         self.columns = list(dict.fromkeys(review.columns + review.environment.columns))
         self.lookup = {name: i for i, name in enumerate(self.columns)}
-        self.features = ReviewFeatures(
-            review.profile, self.columns, self.device, use_gp22=True
-        )
-        # Five-way softmax, with only white and yellow outputs contributing to lane mass.
-        self.features.gp22 = GP22Features(
-            review.profile, self.device, marking_classes=5
-        )
+        self.features = B2Features(review.profile, self.columns, self.device)
         self.histories, self.pending = OrderedDict(), OrderedDict()
         self.identity = {
             "checkpoint_sha256": digest,
@@ -271,12 +271,15 @@ def main():
             "exploration_policy": model.audit,
         }
     )
+    receipts = ReceiptWindow()
     for line in sys.stdin:
         key, session, data = json.loads(line)
         if data is None:
-            respond(model.commit(key, session))
+            respond(receipts.confirm(model, key, session))
         else:
-            respond(model.score(base64.b64decode(data, validate=True), key, session))
+            row = model.score(base64.b64decode(data, validate=True), key, session)
+            receipts.remember(model, key, session)
+            respond(row)
 
 
 if __name__ == "__main__":

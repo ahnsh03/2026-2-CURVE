@@ -1,0 +1,3 @@
+run,writer,rx,scored,expired,trigger_ms,lock_ms,max_rx_gap,max_accept_gap,clips,frames
+diskFast,queue,332,165,0,0.805,0.131,52.453,115.176,1,258
+diskSync,sync,331,163,2,217.322,196.422,202.103,316.551,1,257

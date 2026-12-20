@@ -1,0 +1,3 @@
+volume,delay,writer,n,accept_ms,journal_ready_ms,jpeg_median_ms
+D,0,sync,5,245.623,245.625,4.652
+D,0,queue,5,0.858,244.451,4.552

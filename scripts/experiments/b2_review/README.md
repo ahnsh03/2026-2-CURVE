@@ -57,3 +57,8 @@ python3 report.py "$WORK" "$B2_GP_DIR" "$AGGREGATES" "$RGB_GROUPS/R1.npz"
 | swap_info, swap_random | 기존 목록 끝 10%를 전체 목록 밖의 정보량 상위 또는 무작위 표본으로 대체 |
 
 오프라인 정보량은 IoU 잠재분산을 관측 잡음 분산으로 나눈 값에 1을 더하고 자연로그를 취한 뒤 절반으로 계산한다. 연속 주행에서는 PlannedLabelHistory가 최근 최대 16개 요청을 조건으로 추가 정보량을 다시 구한다. 기존 배포의 전체 화면 IoU 로더를 수정하지 않는다. [통합 시험](test_b2_review.py)은 실험용 30 m GP의 수치 연산과 현행 JointReview의 점수·목록 연산을 비교한다.
+
+
+## 주행 재생의 원본 대조
+
+[재생 원장](replay.py)의 `sec`는 검수를 실행한 시각이다. 검수할 때는 앞서 버퍼에 들어온 원본을 사용할 수 있다. 같은 영상을 비교할 때는 `source_stamp`와 `source_sha256`으로 원본을 확인한다. `source_sec`는 해당 원본의 상대 시각이다. 이 열이 없는 이전 원장은 같은 입력 목록과 순서로 재생하고 기존 판정 행이 일치하는지 먼저 확인한다.

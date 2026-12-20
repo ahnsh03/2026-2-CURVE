@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CURVE · B2 사후 검수</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1014;color:#f1f6f8;font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1100px;padding:20px;margin:auto}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}strong{font-size:22px;margin-right:auto}span,b{color:#57e3bf}img{display:block;width:100%;aspect-ratio:16/9;border-radius:10px}input{width:100%;accent-color:#57e3bf}button,select{font:inherit;color:inherit;background:#121b21;border:1px solid #435663;padding:6px 12px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{background:#57e3bf;color:#0b1014}button:disabled{opacity:.4}p{color:#a0b2bc}output{margin-left:auto}#anchor{color:#ffbb62}
+</style>
+<main>
+<header><strong>CURVE <span> / B2</span>　사후 검수</strong><select id="clip" aria-label="클립 선택"></select></header>
+<div id="viewer">
+<nav><button>5 Hz</button><button>10 Hz</button><button>저장 전체</button><output id="count"></output></nav>
+<img id="rgb" alt="보관된 전방 카메라 원본">
+<input type="range" id="pos" min="0" value="0" step="1" aria-label="클립 원본 선택">
+<footer><button id="prev">← 이전</button><button id="next">다음 →</button><b id="when"></b><span id="pred"></span><b id="anchor"></b></footer>
+<p>5 Hz는 채점한 원본을 한 장씩 건너뜁니다. 10 Hz는 채점한 원본 전부, 저장 전체는 고득점 주변의 추가 영상도 보여 줍니다. 실제 시간 간격은 수신 상태에 따라 달라집니다.</p>
+</div><p id="empty" hidden>저장된 클립이 없습니다.</p></main>
+<script>
+const clips=/*CLIPS*/,get=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')];
+let frames=[],rate=0,index=0;
+function show(i){
+ index=i;const r=frames[i];get('rgb').src=r[0];get('pos').value=i;
+ get('count').textContent=(i+1)+' / '+frames.length+'장';
+ get('when').textContent=(r[1]-clips[+get('clip').value][0][1]).toFixed(3)+'초';
+ get('pred').textContent=r[2]===null?'추가 보관 · 미채점':'추정 IoU '+r[2].toFixed(3)+'  ·  검수 점수 '+r[3].toFixed(4);
+ get('anchor').textContent=r[4]?'녹화 기준 원본':'';
+ get('prev').disabled=i===0;get('next').disabled=i+1===frames.length;
+}
+function choose(k,reset=false){
+ const a=clips[+get('clip').value],t=reset?a[0][1]:frames[index][1],scored=a.filter(r=>r[2]!==null);
+ rate=scored.length?k:2;
+ frames=rate===2?a:rate===1?scored:scored.filter((r,j)=>j%2===0);
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===rate));
+ get('pos').max=frames.length-1;
+ show(frames.reduce((best,r,i)=>Math.abs(r[1]-t)<Math.abs(frames[best][1]-t)?i:best,0))
+}
+if(clips.length){
+ clips.forEach((a,i)=>get('clip').add(new Option('클립 '+(i+1),i)));
+ get('clip').onchange=()=>choose(rate,true);
+ get('prev').onclick=()=>show(index-1);get('next').onclick=()=>show(index+1);
+ get('pos').oninput=e=>show(+e.target.value);
+ buttons.forEach((b,k)=>b.onclick=()=>choose(k));choose(0,true);
+}else{get('viewer').hidden=true;get('clip').hidden=true;get('empty').hidden=false}
+</script></html>
