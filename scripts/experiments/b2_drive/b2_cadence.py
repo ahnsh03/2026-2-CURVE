@@ -73,21 +73,34 @@ class Cadence:
         self.due = None
         self.previous = None
         self.count = 0
+        self.previous_arrival = None
 
-    def next_time(self, now, received, *, slow=False):
-        """Return a monotonic deadline. Recheck on each new frame or timeout."""
+    def next_time(self, received_at, received, *, slow=False):
+        """Return a fixed deadline from the latest arrival, even on repeated wakes."""
         if self.previous is None:
-            return now
+            return received_at
         earliest = max(self.due, self.previous + 0.90 * self.period)
         if slow or received - self.count >= 2:
             return earliest
-        # A single arrival must also make progress if the camera slows or stops.
-        return min(self.due + 0.80 * self.period, self.previous + 1.50 * self.period)
 
-    def submitted(self, now, received):
+        # Wait up to 90 ms after receipt to leave room before the next
+        # 10 Hz frame. Allow 130 ms from the last selected arrival for
+        # closely spaced 20 Hz bursts. Using its submission time instead
+        # would add any previous wait again when the camera slows down.
+        fallback = max(
+            received_at + 0.90 * self.period,
+            self.previous_arrival + 1.30 * self.period,
+        )
+        deadline = min(
+            fallback, self.due + 0.80 * self.period, self.previous + 1.50 * self.period
+        )
+        return max(earliest, deadline)
+
+    def submitted(self, now, received, *, received_at):
         """Only a fresh, previously unscored frame consumes a slot."""
         if self.due is None or now >= self.due + self.period:
             self.due = now
         self.due = max(self.due + self.period, now + 0.20 * self.period)
+        self.previous_arrival = received_at
         self.previous = now
         self.count = received

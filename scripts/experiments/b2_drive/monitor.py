@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 
 import cv2
 
@@ -32,10 +32,12 @@ from streams import (
 )
 from b2_review_page import export_review
 from b2_cadence import Cadence, CameraRate
+from b2_web import handler
 
 
 DEFAULT_CADENCE = "arrival"
 WRITER_BYTES = 64 * 1024**2
+SCORE_AGE_LIMIT = 0.250
 
 
 def percentile(values):
@@ -121,15 +123,33 @@ class Observer:
             self.done.set()
             self.ready.set()
 
-    def snapshot(self):
+    def health(self):
+        """Lightweight live status. The session stream does not need HUD statistics."""
+        c = self.core
+        with c.lock:
+            age = None
+            if c.prediction_source is not None:
+                age = self.input_age(c.prediction_source, time.monotonic())
+            return dict(
+                source_age_seconds=age,
+                score_delay_limit_seconds=SCORE_AGE_LIMIT,
+                score_delayed=age is not None and age > SCORE_AGE_LIMIT,
+                recording_blocked_reason=c.recorder.stopped_reason,
+            )
+
+    def input_age(self, source, now):
+        return (
+            now
+            - self.core.started
+            - source["elapsed"]
+            + source["metadata"]["transport_s"]
+        )
+
+    def snapshot(self, *, diagnostics=True):
         with self.core.lock:
             c = self.core
             status = c.status()
-            age = status["source_age_seconds"]
-            if age is not None:
-                status["source_age_seconds"] = (
-                    age + c.prediction_source["metadata"]["transport_s"]
-                )
+            status.update(self.health())
             period = (self.last - self.first) if self.first is not None else 0
             status.update(
                 **self.rate.status(time.monotonic() - c.started),
@@ -151,22 +171,28 @@ class Observer:
                 observed_input_seconds=period,
                 scoring_requests=self.calls,
                 failed_acquisition_commits=self.failed_commits,
-                p95_ms={k: percentile(list(v)) for k, v in self.times.items()},
             )
             if self.stop.is_set():
                 # Shutdown time includes draining pending writes, not a live outage.
                 status["input_warning"] = None
                 status["recent_camera_hz"] = None
-            return (
+            snapshot = (
                 c.prediction_source,
                 c.last_prediction,
                 status,
                 tuple(c.trend),
                 time.monotonic() - c.started,
             )
+            if diagnostics:
+                samples = {k: list(v) for k, v in self.times.items()}
+        # Sorting five windows of up to 4096 samples is only needed by
+        # /state and the final rates file, never on the display hot path.
+        if diagnostics:
+            status["p95_ms"] = {k: percentile(v) for k, v in samples.items()}
+        return snapshot
 
     def render(self, debug=False):
-        source, response, status, points, clock = self.snapshot()
+        source, response, status, points, clock = self.snapshot(diagnostics=False)
         t = time.monotonic()
         data = lane_hud.render_lane_hud(
             source,
@@ -215,7 +241,8 @@ class Observer:
                 continue
             now = time.monotonic()
             if arrivals is not None:
-                delay = arrivals.next_time(now, received, slow=slow) - now
+                received_at = c.started + src["elapsed"]
+                delay = arrivals.next_time(received_at, received, slow=slow) - now
                 if delay > 0:
                     self.ready.wait(min(0.05, delay))
                     continue
@@ -223,12 +250,12 @@ class Observer:
                 self.stop.wait(min(0.05, tick - now))
                 continue
             last = src["source_id"]
-            age = now - c.started - src["elapsed"] + src["metadata"]["transport_s"]
+            age = self.input_age(src, now)
             if age > INPUT_TTL:
                 self.old += 1
                 continue
             if arrivals is not None:
-                arrivals.submitted(now, received)
+                arrivals.submitted(now, received, received_at=received_at)
             else:
                 tick = max((tick or now) + 1 / SCORE_HZ, now + 0.90 / SCORE_HZ)
             self.calls += 1
@@ -251,66 +278,6 @@ class Observer:
             raise self.errors[0]
 
 
-def handler(observer):
-    page = Path(lane_hud.__file__).with_name("lane_monitor.html").read_bytes()
-
-    page = page.replace(b"<main>", b"<main data-buffer-view>", 1)
-
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-        def do_GET(self):
-            if self.path in ("/", "/debug", "/state"):
-                status = self.path == "/state"
-                data = (
-                    json.dumps(observer.snapshot()[2], allow_nan=False).encode()
-                    if status
-                    else page
-                )
-                self.send_response(200)
-                self.send_header(
-                    "Content-Type",
-                    "application/json" if status else "text/html; charset=utf-8",
-                )
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
-            elif self.path in ("/debug.mjpg", "/stream.mjpg"):
-                self.connection.settimeout(3)
-                self.send_response(200)
-                self.send_header("Cache-Control", "no-store")
-                self.send_header(
-                    "Content-Type", "multipart/x-mixed-replace; boundary=frame"
-                )
-                self.end_headers()
-                serial = -1
-                try:
-                    # Chrome presents the preceding part after parsing the
-                    # next headers. Use the multipart delimiter for length so
-                    # these headers can travel with the completed JPEG.
-                    header = b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
-                    self.wfile.write(header)
-                    while not observer.stop.is_set():
-                        with observer.display:
-                            observer.display.wait_for(
-                                lambda: observer.core.scored != serial
-                                or observer.stop.is_set(),
-                                timeout=2 / HUD_HZ,
-                            )
-                            serial = observer.core.scored
-                        if observer.stop.is_set():
-                            break
-                        b = observer.render(self.path == "/debug.mjpg")
-                        self.wfile.write(b + b"\r\n" + header)
-                except (BrokenPipeError, ConnectionResetError, TimeoutError):
-                    pass
-            else:
-                self.send_error(404)
-
-    return Handler
-
-
 def run(args, model):
     name = "b2_" + uuid.uuid4().hex
     dest = args.output / name
@@ -328,6 +295,8 @@ def run(args, model):
         high_radius_ms=round(core.recorder.radius * 1000),
         score_threshold=core.failure_gate.threshold,
         source_clock="camera" if args.sync_clock else "receipt",
+        score_delay_limit_seconds=SCORE_AGE_LIMIT,
+        input_ttl_seconds=INPUT_TTL,
         pre_seconds=core.recorder.pre,
         post_seconds=core.recorder.post,
         maximum_seconds=core.recorder.max_clip,

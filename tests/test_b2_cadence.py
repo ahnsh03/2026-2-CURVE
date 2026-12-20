@@ -35,32 +35,53 @@ class CadenceTests(unittest.TestCase):
             t = i / 20
             if clock.next_time(t, i + 1) <= t + 1e-10:
                 selected.append(i)
-                clock.submitted(t, i + 1)
+                clock.submitted(t, i + 1, received_at=t)
         self.assertEqual(selected, list(range(0, 601, 2)))
 
     def test_second_arrival_can_advance_the_deadline(self):
         clock = Cadence(10)
-        clock.submitted(0, 1)
+        clock.submitted(0, 1, received_at=0)
         self.assertAlmostEqual(clock.next_time(0.06, 2), 0.150)
         self.assertAlmostEqual(clock.next_time(0.092, 3), 0.100)
-        clock.submitted(0.114, 3)
+        clock.submitted(0.114, 3, received_at=0.114)
         self.assertAlmostEqual(clock.next_time(0.16, 5), 0.204)
         self.assertAlmostEqual(clock.next_time(0.22, 4), 0.264)
 
+    def test_first_slow_frame_is_eligible_before_replacement_even_after_waiting(self):
+        # Real 20 -> 10 Hz transitions with different submission offsets.
+        for gap, waiting in [(0.05, 0.0), (0.06, 0.043), (0.043, 0.033)]:
+            with self.subTest(gap=gap, waiting=waiting):
+                clock = Cadence(10)
+                clock.submitted(waiting, 1, received_at=0)
+                first = clock.next_time(gap, 2)
+                self.assertAlmostEqual(first, gap + 0.09)
+                self.assertGreaterEqual(first, waiting + 0.1)
+                self.assertLess(first, gap + 0.1)
+                clock.submitted(first, 2, received_at=gap)
+                second = clock.next_time(gap + 0.1, 3)
+                self.assertGreaterEqual(second + 1e-10, first + 0.09)
+                self.assertLess(second, gap + 0.2)
+
+    def test_short_burst_waits_for_the_next_image_without_moving_the_deadline(self):
+        clock = Cadence(10)
+        clock.submitted(0.02, 1, received_at=0)
+        self.assertAlmostEqual(clock.next_time(0.03, 2), 0.13)
+        self.assertAlmostEqual(clock.next_time(0.124, 3), 0.12)
+
     def test_late_calls_cannot_build_unbounded_credit(self):
         clock = Cadence(10)
-        clock.submitted(0, 1)
-        clock.submitted(0.198, 4)
+        clock.submitted(0, 1, received_at=0)
+        clock.submitted(0.198, 4, received_at=0.198)
         self.assertAlmostEqual(clock.next_time(0.24, 6), 0.288)
-        clock.submitted(3.0, 60)
+        clock.submitted(3.0, 60, received_at=3.0)
         self.assertAlmostEqual(clock.next_time(3.01, 62), 3.10)
-        self.assertAlmostEqual(clock.next_time(3.01, 61), 3.15)
+        self.assertAlmostEqual(clock.next_time(3.01, 61), 3.13)
 
     def test_slow_camera_and_jitter_respect_rate_bound(self):
         clock = Cadence(10)
         prev = 0.0
         count = 1
-        clock.submitted(prev, count)
+        clock.submitted(prev, count, received_at=prev)
         for i in range(1, 1001):
             dt = (0.014, 0.022, 0.073, 0.15, 0.116)[i % 5]
             count += 1 if i % 4 == 0 else 2
@@ -68,7 +89,7 @@ class CadenceTests(unittest.TestCase):
             self.assertGreaterEqual(now - prev + 1e-10, 0.09)
             self.assertGreaterEqual(now + 1e-9, i / 10)
             self.assertLessEqual(now - prev, 0.15 + 1e-10)
-            clock.submitted(now, count)
+            clock.submitted(now, count, received_at=prev + dt)
             prev = now
 
     def test_unavailable_anchor_is_logged_and_next_confirmation_stays_in_order(self):

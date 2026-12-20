@@ -6,6 +6,18 @@ import select
 import sys
 import time
 import threading
+from xmlrpc.client import Error as RPCError
+
+TOPIC = "/image_jpeg/compressed"
+
+
+def registration_missing(master, node):
+    """An idle publisher and a disconnected master both warrant waiting."""
+    try:
+        code, _, state = master.getSystemState()
+    except (OSError, RPCError):
+        return False
+    return code == 1 and node not in dict(state[1]).get(TOPIC, ())
 
 
 def main():
@@ -37,16 +49,25 @@ def main():
             out.write(msg.data)
             out.flush()
 
-    sub = rospy.Subscriber(
-        "/image_jpeg/compressed",
-        CompressedImage,
-        forward,
-        queue_size=8,
-        buff_size=4 * 1024**2,
-    )
+    def subscribe():
+        return rospy.Subscriber(
+            TOPIC, CompressedImage, forward, queue_size=8, buff_size=4 * 1024**2
+        )
+
+    sub = subscribe()
+    next_check = time.monotonic() + 1
     while not rospy.is_shutdown():
         if select.select([sys.stdin], [], [], 0.2)[0] and not os.read(0, 1):
             break
+        if time.monotonic() >= next_check:
+            next_check = time.monotonic() + 1
+            # Connections may outlive the master. Do not disturb a live stream.
+            if not sub.get_num_connections() and registration_missing(
+                rospy.get_master(), rospy.get_name()
+            ):
+                sub.unregister()
+                sub = subscribe()
+                print("B2 camera subscription restored", file=sys.stderr, flush=True)
     closing.set()
     sub.unregister()
     with writing:

@@ -25,7 +25,7 @@
 
 [6단위 · B2 연구용 주행과 오류 재검증](b2-review/drive.md) · 26R1에서 맑음·눈·맑음으로 바꾸며 원본 녹화 1건과 115장을 검산했다. 상부 오검출은 줄었으나 보닛 오류와 다른 도로의 정지선 인식 문제가 남아 배포는 유지했다.
 
-[9A~9D · B2 모니터 최적화와 검증](b2-review/runtime/README.md) · MORAI 주행에서 화면 경과시간 P95는 199.1 → 169.6 ms였다. 별도 재생 시험에서 3,744장의 마스크·IoU 추정·검수 점수가 최적화 전후 일치했다. [실행 방법](../../scripts/experiments/b2_drive/README.md)
+[9A~9D 및 10·12단계 · B2 모니터 최적화와 검증](b2-review/runtime/README.md) · MORAI 주행에서 화면 경과시간 P95는 199.1 → 169.6 ms였다. 3,744장의 예측을 검산했다. 최종 ROS 재생에서 20→10 Hz 전환 직후 첫 장을 8회 모두 채점했다. [실행 방법](../../scripts/experiments/b2_drive/README.md)
 
 ## 12월 · WE-Meet 노면 기호 인식
 

@@ -24,6 +24,54 @@ class ObserverTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
 
+    def test_session_age_includes_transport_and_distinguishes_storage(self):
+        unit = monitor.Observer.__new__(monitor.Observer)
+        unit.core = SimpleNamespace(
+            lock=threading.RLock(),
+            started=10,
+            prediction_source=None,
+            recorder=SimpleNamespace(stopped_reason=None),
+        )
+        self.assertIsNone(unit.health()["source_age_seconds"])
+        self.assertFalse(unit.health()["score_delayed"])
+        unit.core.prediction_source = dict(elapsed=1, metadata=dict(transport_s=0.125))
+        with patch.object(monitor.time, "monotonic", return_value=11.125):
+            self.assertEqual(unit.health()["source_age_seconds"], 0.25)
+            self.assertFalse(unit.health()["score_delayed"])
+        unit.core.recorder.stopped_reason = "low_disk"
+        with patch.object(monitor.time, "monotonic", return_value=11.126):
+            status = unit.health()
+            self.assertTrue(status["score_delayed"])
+            self.assertEqual(status["recording_blocked_reason"], "low_disk")
+
+    def test_render_skips_diagnostics_but_state_preserves_them(self):
+        model = SimpleNamespace(
+            context=dict(recording_policy={}, exploration_policy={}, review_policy={})
+        )
+        with patch.object(monitor, "EventOnlyMonitor") as core:
+            core.return_value = SimpleNamespace(
+                lock=threading.RLock(),
+                started=0,
+                status=dict,
+                trend=[],
+                scored=0,
+                prediction_source=None,
+                last_prediction=None,
+                recorder=SimpleNamespace(stopped_reason=None),
+            )
+            unit = monitor.Observer(model, self.root)
+        unit.times["call"].append(0.031)
+        with patch.object(
+            monitor, "percentile", wraps=monitor.percentile
+        ) as percentile:
+            with patch.object(monitor.lane_hud, "render_lane_hud") as render:
+                unit.render()
+                self.assertNotIn("p95_ms", render.call_args.args[2])
+            percentile.assert_not_called()
+            state = unit.snapshot()[2]
+            self.assertEqual(state["p95_ms"]["call"], 31)
+            self.assertEqual(state["score_delay_limit_seconds"], 0.25)
+
     def test_multipart_frame_complete_without_a_second_render(self):
         stop = threading.Event()
         modes = []

@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import threading
 import unittest
@@ -33,24 +34,37 @@ class CameraRateTest(unittest.TestCase):
 
     def test_slow_mode_skips_second_wait_but_preserves_clock(self):
         clock = Cadence(10)
-        clock.submitted(0, 1)
+        clock.submitted(0, 1, received_at=0)
         self.assertAlmostEqual(clock.next_time(0.05, 2, slow=True), 0.1)
-        self.assertAlmostEqual(clock.next_time(0.05, 2, slow=False), 0.15)
-        clock.submitted(0.15, 2)
+        self.assertAlmostEqual(clock.next_time(0.05, 2, slow=False), 0.14)
+        clock.submitted(0.15, 2, received_at=0.15)
         self.assertAlmostEqual(clock.next_time(0.20, 3, slow=True), 0.24)
 
     def test_fallback_followed_by_a_late_second_arrival(self):
         for gap in (0.003397, 0.015524):
             clock = Cadence(10)
-            clock.submitted(0, 1)
+            clock.submitted(0, 1, received_at=0)
             deadline = clock.next_time(0.04, 2)
-            clock.submitted(deadline, 2)
+            clock.submitted(deadline, 2, received_at=0.04)
             later = deadline + gap
             self.assertGreater(clock.next_time(later, 3), later)
             self.assertGreaterEqual(clock.next_time(later + 0.04, 4), deadline + 0.09)
 
 
 class StreamTest(unittest.TestCase):
+    def test_cleanup_failure_does_not_replace_an_existing_error(self):
+        with patch("streams.subprocess.Popen") as spawn, patch("sys.stderr") as stderr:
+            process = spawn.return_value
+            process.communicate.side_effect = subprocess.TimeoutExpired("helper", 15)
+            with self.assertRaisesRegex(RuntimeError, "first failure"):
+                with pipe(["helper"]):
+                    raise RuntimeError("first failure")
+            process.communicate.assert_called_once_with(timeout=15)
+            self.assertIn("pipe cleanup failed", stderr.write.call_args_list[0].args[0])
+            with self.assertRaises(subprocess.TimeoutExpired):
+                with pipe(["helper"]):
+                    pass
+
     def test_child_may_finish_its_last_frame_after_eof(self):
         # The last write exceeds a pipe buffer. Waiting without draining would hang.
         code = (

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import select
+import sys
 import subprocess
 import time
 from quality_estimation.camera_udp import utc
@@ -27,14 +28,24 @@ def pipe(args):
         stdout=subprocess.PIPE,
         start_new_session=True,
     )
+    failed = False
     try:
         yield p
+    except Exception:
+        failed = True
+        raise
     finally:
-        # EOF requests unsubscribe. Keep draining the current JPEG until the
-        # producer closes stdout, including when the reader exits mid-frame.
-        p.communicate(timeout=15)
-        if p.returncode:
-            raise subprocess.CalledProcessError(p.returncode, args)
+        # Closing stdin requests unsubscribe. Drain the last JPEG even when
+        # the reader exits mid-frame. A second timeout must not mask the
+        # original inference or camera error during shutdown.
+        try:
+            p.communicate(timeout=15)
+            if p.returncode:
+                raise subprocess.CalledProcessError(p.returncode, args)
+        except (OSError, subprocess.SubprocessError) as error:
+            if not failed:
+                raise
+            print(f"B2 pipe cleanup failed: {error}", file=sys.stderr, flush=True)
 
 
 class Worker:

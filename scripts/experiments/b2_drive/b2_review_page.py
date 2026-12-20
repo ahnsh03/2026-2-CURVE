@@ -5,19 +5,22 @@ import re
 import sys
 from pathlib import Path
 
+EPISODE_NAME = re.compile(r"episode_\d+")
+FRAME_NAME = re.compile(r"frame_\d+\.jpg")
+
 
 def export_review(session):
     root = Path(session) / "archive/events"
     data = []
     for receipt in sorted(root.glob("episode_*/clip.json")):
+        if not EPISODE_NAME.fullmatch(receipt.parent.name):
+            raise ValueError("unexpected clip path")
         clip = json.loads(receipt.read_text())
         anchors = {r["sample_id"] for r in clip["triggers"]}
         images = []
         for line in (receipt.parent / "frames.jsonl").read_text().splitlines():
             r = json.loads(line)
-            if not re.fullmatch(r"frame_\d+\.jpg", r["image"]) or not re.fullmatch(
-                r"episode_\d+", receipt.parent.name
-            ):
+            if not FRAME_NAME.fullmatch(r["image"]):
                 raise ValueError("unexpected clip path")
             images.append(
                 [
