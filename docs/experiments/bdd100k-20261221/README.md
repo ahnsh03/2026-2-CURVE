@@ -2,7 +2,7 @@
 
 2026-12-21 · 오프라인 검증 완료 · 연구 후보
 
-[실험 목록](../README.md) · [데이터 출처와 실행 순서](../../../scripts/experiments/bdd100k_curve/README.md) · [장면 추출 코드](../../../scripts/experiments/bdd100k_curve/visible_lanes.py)
+[발표용 실도로 사진 12장과 비교 그림 6개](figures/README.md) · [실험 목록](../README.md) · [데이터 출처와 실행 순서](../../../scripts/experiments/bdd100k_curve/README.md) · [장면 추출 코드](../../../scripts/experiments/bdd100k_curve/visible_lanes.py)
 
 **공개 TwinLiteNet+ Medium의 검증 사진 10,000장에서 2,000장을 검수했다.** 차선 출력 7개로 적합한 검수용 GP는 실제 IoU가 0.25 미만인 사진을 평균 1,491.7장 찾았다. 같은 수를 무작위로 골랐을 때의 기대값 517.8장의 **2.88배**다. 이 결과는 사진별 검수 순위를 평가한 것이다. 실시간 녹화와 재학습 후 개선은 이번 시험의 범위에서 제외했다.
 
