@@ -4,6 +4,7 @@ services:
     profiles: [rtx50]
     image: ${PERCEPTION_IMAGE_RTX50:-ml-perception:rtx50-cu128}
     container_name: data-flywheel-inference
+    stop_signal: SIGINT
     gpus: all
     shm_size: 1gb
     working_dir: /repo
@@ -13,7 +14,12 @@ services:
       OPENBLAS_NUM_THREADS: "2"
       OMP_NUM_THREADS: "2"
     volumes:
-      - ..:/repo:ro
+      - type: bind
+        source: ..
+        target: /repo
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "127.0.0.1:8081:8081"
     command: [python, -B, -u, -m, quality_estimation.live_service, --runtime, /repo/models/online/current.json, --scene-monitor]
@@ -21,6 +27,7 @@ services:
     profiles: [rtx40]
     image: ${PERCEPTION_IMAGE_RTX40:-ml-perception:rtx40-cu118}
     container_name: data-flywheel-inference
+    stop_signal: SIGINT
     gpus: all
     shm_size: 1gb
     working_dir: /repo
@@ -30,7 +37,12 @@ services:
       OPENBLAS_NUM_THREADS: "2"
       OMP_NUM_THREADS: "2"
     volumes:
-      - ..:/repo:ro
+      - type: bind
+        source: ..
+        target: /repo
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "127.0.0.1:8081:8081"
     command: [python, -B, -u, -m, quality_estimation.live_service, --runtime, /repo/models/online/current.json, --scene-monitor]
@@ -47,7 +59,12 @@ services:
       PYTHONPATH: /workspace/src:/opt/ros/noetic/lib/python3/dist-packages
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
-      - ..:/workspace:ro
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ${ML_SHADOW_ROOT:?Set ML_SHADOW_ROOT to the local recording volume}
         target: /sessions

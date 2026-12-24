@@ -12,15 +12,8 @@
 # 자세한 설명은 docs/guides/개발환경.md 를 본다.
 set -euo pipefail
 
-ML_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG="${ML_LOCAL_ENV:-$ML_REPO/config/local.env}"
-if [[ -f "$CONFIG" ]]; then
-  set -a
-  # shellcheck disable=SC1090
-  source "$CONFIG"
-  set +a
-fi
-ML_WS="${ML_WS:-$(dirname "$ML_REPO")}"
+source "$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")/curve_paths.sh"
+curve_load_env
 ML_DATA_ROOT="${ML_DATA_ROOT:-$ML_WS/data}"
 ROS_CONTAINER="${ROS_CONTAINER:-ml-ros-noetic}"
 ROS_IMAGE="${ROS_IMAGE:-${ML_QUALITY_ROS_IMAGE:-ml-quality-ros:noetic}}"
@@ -55,15 +48,22 @@ shift
 
 case "$cmd" in
   up)
-    image_id="$(docker image inspect --format '{{.Id}}' "$ROS_IMAGE")" || die "$ROS_IMAGE 이미지를 먼저 빌드하세요"
-    mkdir -p "$ML_DATA_ROOT"
-    ML_DATA_ROOT="$(realpath -e "$ML_DATA_ROOT")"
+    ML_DATA_ROOT=$(curve_dir "$ML_DATA_ROOT")
+    timezone_args=()
+    if [[ -f /etc/localtime ]]; then
+      localtime=$(curve_file /etc/localtime)
+      timezone_args=(--mount "type=bind,src=$localtime,dst=/etc/localtime,readonly")
+    fi
+    if [[ -z "${MORAI_GRPC_PROTO_ROOT+x}" && -d "$ML_WS/external/morai_grpc_proto" ]]; then
+      MORAI_GRPC_PROTO_ROOT=$ML_WS/external/morai_grpc_proto
+    fi
     proto_args=()
     if [[ -n "${MORAI_GRPC_PROTO_ROOT:-}" ]]; then
-      MORAI_GRPC_PROTO_ROOT="$(realpath -e "$MORAI_GRPC_PROTO_ROOT")"
+      MORAI_GRPC_PROTO_ROOT=$(curve_dir "$MORAI_GRPC_PROTO_ROOT")
       [[ -d "$MORAI_GRPC_PROTO_ROOT" ]] || die "SDK 폴더가 없습니다: $MORAI_GRPC_PROTO_ROOT"
-      proto_args=(-v "$MORAI_GRPC_PROTO_ROOT":/opt/morai_grpc_proto:ro -e MORAI_GRPC_PROTO_ROOT=/opt/morai_grpc_proto)
+      proto_args=(--mount "type=bind,src=$MORAI_GRPC_PROTO_ROOT,dst=/opt/morai_grpc_proto,readonly" -e MORAI_GRPC_PROTO_ROOT=/opt/morai_grpc_proto)
     fi
+    image_id="$(docker image inspect --format '{{.Id}}' "$ROS_IMAGE")" || die "$ROS_IMAGE 이미지를 먼저 빌드하세요"
     layout="$(printf '%s\0' "$ML_REPO" "$ML_DATA_ROOT" "${MORAI_GRPC_PROTO_ROOT:-}" "${ML_MORAI_CAPTURE_ALIAS:-}" "$image_id" | sha256sum | cut -d' ' -f1)"
     state="$(container_state)"
     if [[ "$state" == "absent" ]]; then
@@ -80,9 +80,9 @@ case "$cmd" in
         -e ROS_MASTER_URI=http://127.0.0.1:11311 \
         -e PYTHONDONTWRITEBYTECODE=1 \
         "${proto_args[@]}" \
-        -v "$ML_REPO":/ml \
-        -v "$ML_DATA_ROOT":/data \
-        -v /etc/localtime:/etc/localtime:ro \
+        --mount "type=bind,src=$ML_REPO,dst=/ml" \
+        --mount "type=bind,src=$ML_DATA_ROOT,dst=/data" \
+        "${timezone_args[@]}" \
         -w /ml \
         "$ROS_IMAGE" tail -f /dev/null >/dev/null
     elif [[ "$(docker inspect -f '{{ index .Config.Labels "ml2026.capture-layout" }}' "$ROS_CONTAINER")" != "$layout" ]]; then

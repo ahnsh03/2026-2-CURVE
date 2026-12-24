@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 # Fixed-model RGB shadow. All state/output stays outside the team checkout.
 set -euo pipefail
-repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-profile_override="${ML_GPU_PROFILE:-}";root_override="${ML_SHADOW_ROOT:-}"
-config="${ML_LOCAL_ENV:-$repo/config/local.env}"
-if [[ -f "$config" ]]; then set -a; source "$config"; set +a; fi
+source "$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")/curve_paths.sh"
+repo=$ML_REPO
+curve_load_env
 source "$repo/scripts/gpu_profiles.sh"
-[[ -z "$profile_override" ]] || ML_GPU_PROFILE="$profile_override"
-[[ -z "$root_override" ]] || ML_SHADOW_ROOT="$root_override"
-root="${ML_SHADOW_ROOT:-${ML_OUTPUT_ROOT:-$repo/../outputs}/shadow}"
+root="${ML_SHADOW_ROOT:-${ML_OUTPUT_ROOT:-$ML_WS/outputs}/shadow}"
 runtime_defaults="$(python3 - "$repo/models/catalog.json" <<'PY'
 from pathlib import Path
 import json,sys
@@ -66,7 +63,7 @@ if any(mounts.get(k)!=v for k,v in expected.items()):
   else
     if ! docker image inspect "$image" >/dev/null 2>&1; then docker build -f "$repo/docker/online-ros/Dockerfile" -t "$image" "$repo"; fi
     docker run -d --name "$name" --label org.ml-shadow.owner=team-repo -p "${ML_SHADOW_ROS_PORT:-9090}":9090 \
-      -v "$repo":/workspace:ro -v "$root":/shadow "$image" >/dev/null
+      --mount "type=bind,src=$repo,dst=/workspace,readonly" --mount "type=bind,src=$root,dst=/shadow" "$image" >/dev/null
   fi
   bridge="$name"
 }
@@ -76,12 +73,14 @@ resolve_runtime() {
 }
 run_worker() {
   local archive="$1" output="$2";shift 2
+  archive=$(curve_dir "$archive")
+  output=$(curve_dir "$output")
   local comparisons=(--gp-bundle "$review_root/GP_only" --rf-bundle "$review_root/RF_only")
   if [[ "${replay_primary_only:-false}" == true ]] ||
      [[ "$review_root" == "${default_runtime[1]}" && "${default_runtime[2]}" == false ]];then comparisons=();fi
   docker run --rm "${gpu[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
     -e PYTHONPATH=/workspace/src -e OPENBLAS_NUM_THREADS=2 -e OMP_NUM_THREADS=2 \
-    -v "$repo":/workspace:ro -v "$archive":/archive:ro -v "$output":/result -w /workspace \
+    --mount "type=bind,src=$repo,dst=/workspace,readonly" --mount "type=bind,src=$archive,dst=/archive,readonly" --mount "type=bind,src=$output,dst=/result" -w /workspace \
     "$ML_RESOLVED_IMAGE" python3 -m quality_estimation.shadow_worker --archive /archive --output /result/review \
     --perception-release "$perception_release" --bundle "$review_root/primary" \
     "${comparisons[@]}" --device "$device" "$@"
@@ -89,18 +88,18 @@ run_worker() {
 case "$command" in
 help|-h|--help) usage ;;
 bridge)
-  mkdir -p "$root";root="$(realpath "$root")";ensure_bridge;echo "ROS bridge: $bridge, port ${ML_SHADOW_ROS_PORT:-9090}" ;;
+  mkdir -p "$root";root="$(curve_dir "$root")";ensure_bridge;echo "ROS bridge: $bridge, port ${ML_SHADOW_ROS_PORT:-9090}" ;;
 demo)
   resolve_runtime;mkdir -p "$root";out="$root/demo-$(date -u +%Y%m%dT%H%M%S)-$$";mkdir "$out"
   run_worker "$repo/models/examples" "$out";echo "Output: $out" ;;
 replay)
   [[ $# -ge 1 && $# -le 3 ]] || { usage;exit 2; };resolve_runtime
-  source_session="$(realpath "$1")";shift;processed=false;current_model=false
+  source_session="$(curve_dir "$1")";shift;processed=false;current_model=false
   for arg in "$@";do case "$arg" in --processed-only)processed=true;;--current-model)current_model=true;;*)usage;exit 2;;esac;done
   archive="$source_session/archive";[[ -f "$source_session/rgb.jsonl" ]] && archive="$source_session"
   [[ -f "$archive/rgb.jsonl" ]] || { echo '[ERROR] RGB archive missing' >&2;exit 1; }
   context="$source_session/review/context.json"
-  if [[ ! -f "$context" && -f "$source_session/../review/context.json" ]]; then source_session="$(realpath "$source_session/..")";context="$source_session/review/context.json";fi
+  if [[ ! -f "$context" && -f "$source_session/../review/context.json" ]]; then source_session="$(curve_dir "$source_session/..")";context="$source_session/review/context.json";fi
   replay_window=100;replay_fraction=.1
   if [[ -f "$context" ]]; then
     read -r replay_window replay_fraction < <(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["window"],d["budget_fraction"])' "$context")
@@ -125,8 +124,9 @@ with open(sys.argv[1])as f:sealed=json.load(f).get('artifact_sha256')
 sys.exit(0 if sealed is not None else 1)
 PY
     then
+      out=$(curve_dir "$out")
       docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-        -e PYTHONPATH=/workspace/src -v "$repo":/workspace:ro -v "$source_session":/recorded:ro -v "$out":/result \
+        -e PYTHONPATH=/workspace/src --mount "type=bind,src=$repo,dst=/workspace,readonly" --mount "type=bind,src=$source_session,dst=/recorded,readonly" --mount "type=bind,src=$out,dst=/result" \
         -w /workspace "$ML_RESOLVED_IMAGE" python3 -B -m quality_estimation.shadow_compare \
         --live /recorded/review --replay /result/review --output /result/exact_replay.json
     else echo 'Legacy source has no sealed output inventory; automatic integrity comparison is unavailable.';fi
@@ -178,7 +178,7 @@ PY
   if [[ "$record" == true ]]; then
     [[ "$transport" == ros && -f "$event_policy" ]] || { echo 'Recording requires ROS and an existing --event-policy file.' >&2;exit 2; }
   elif [[ -n "$event_policy" ]]; then echo '--event-policy requires --record.' >&2;exit 2; fi
-  mkdir -p "$root";root="$(realpath "$root")"
+  mkdir -p "$root";root="$(curve_dir "$root")"
   if [[ -f "$root/active.json" ]]; then
     old="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["worker_container"])' "$root/active.json")"
     [[ "$(docker inspect -f '{{.State.Running}}' "$old" 2>/dev/null || true)" != true ]] || { echo 'Shadow already running; use status/stop.' >&2;exit 1; }
@@ -191,9 +191,10 @@ PY
   if [[ "$primary_only" != true ]]; then comparison_flags=(--gp-bundle "$review_root/GP_only" --rf-bundle "$review_root/RF_only");fi
   # The worker initializes before the receiver starts, avoiding startup losses.
   maximum="$(python3 -c 'import sys;print(float(sys.argv[1])+120)' "$seconds")"
+  session=$(curve_dir "$session")
   docker run -d --rm --name "$worker" --label org.ml-shadow.owner=team-repo "${gpu[@]}" --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/workspace/src -e OPENBLAS_NUM_THREADS=2 -e OMP_NUM_THREADS=2 \
-    -v "$repo":/workspace:ro -v "$session":/session -w /workspace "$ML_RESOLVED_IMAGE" \
+    --mount "type=bind,src=$repo,dst=/workspace,readonly" --mount "type=bind,src=$session,dst=/session" -w /workspace "$ML_RESOLVED_IMAGE" \
     bash -c 'set -o pipefail; python3 -u -m quality_estimation.shadow_worker "$@" 2>&1 | tee /session/worker.log' _ \
     --archive /session/archive --output /session/review --perception-release "$perception_release" \
     --bundle "$review_root/primary" "${comparison_flags[@]}" \

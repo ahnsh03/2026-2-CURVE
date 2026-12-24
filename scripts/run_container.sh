@@ -10,18 +10,10 @@
 # 자세한 설명은 docs/guides/개발환경.md 를 본다.
 set -euo pipefail
 
-ML_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-gpu_profile_override="${ML_GPU_PROFILE:-}"
-archive_root_override="${ML_MORAI_ARCHIVE_ROOT:-}"
-CONFIG="${ML_LOCAL_ENV:-$ML_REPO/config/local.env}"
-if [[ -f "$CONFIG" ]]; then
-  set -a
-  # shellcheck disable=SC1090
-  source "$CONFIG"
-  set +a
-fi
-ML_WS="${ML_WS:-$(dirname "$ML_REPO")}"
+source "$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")/curve_paths.sh"
+curve_load_env
 ML_OUTPUT_ROOT="${ML_OUTPUT_ROOT:-$ML_WS/outputs}"
+PERCEPTION_CKPT_ROOT="${PERCEPTION_CKPT_ROOT:-$ML_WS/checkpoints}"
 storage="${ML_DEFAULT_STORAGE:-legacy}"
 if [[ "${1:-}" == --storage ]]; then
   storage="${2:-}"
@@ -40,7 +32,7 @@ if [[ $# -eq 0 ]]; then
 fi
 
 source "$ML_REPO/scripts/gpu_profiles.sh"
-ml_resolve_gpu_profile "${gpu_profile_override:-${ML_GPU_PROFILE:-auto}}"
+ml_resolve_gpu_profile "${ML_GPU_PROFILE:-auto}"
 PERCEPTION_IMAGE="$ML_RESOLVED_IMAGE"
 
 missing=()
@@ -71,7 +63,7 @@ mount_input() {
     echo "[ERROR] 격리 폴더는 실험 입력으로 사용할 수 없습니다: $path" >&2
     return 1
   fi
-  input_mounts+=(-v "$resolved:$target:ro")
+  input_mounts+=(--mount "type=bind,src=$resolved,dst=$target,readonly")
   input_roots+=("$resolved")
   echo "[INPUT]  $resolved -> $target (ro)" >&2
 }
@@ -87,7 +79,7 @@ case "$storage" in
     input_mounts+=(-e ML_DATA_ROOT=/data)
     ;;
   archive)
-    archive_root="${archive_root_override:-${ML_MORAI_ARCHIVE_ROOT:-}}"
+    archive_root="${ML_MORAI_ARCHIVE_ROOT:-}"
     mount_input "$archive_root" /archive
     if [[ ! -f "$archive_root/audits/closeout.json" || ! -f "$archive_root/catalog/files.sqlite" ]]; then
       echo "[ERROR] 검증된 MORAI 정본을 찾을 수 없습니다: $archive_root" >&2
@@ -126,6 +118,7 @@ if [[ "$storage" != legacy ]]; then
   done
 fi
 mkdir -p "$ML_OUTPUT_ROOT"
+ML_OUTPUT_ROOT=$(curve_dir "$ML_OUTPUT_ROOT")
 
 echo "[GPU]    $ML_RESOLVED_PROFILE -> $PERCEPTION_IMAGE" >&2
 echo "[OUTPUT] $ML_OUTPUT_ROOT -> /outputs (rw)" >&2
@@ -140,8 +133,8 @@ fi
 exec docker run --rm "${tty_flags[@]}" --gpus all --shm-size 8g \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
-  -v "$ML_REPO":/ml:ro \
-  -v "$ML_OUTPUT_ROOT":/outputs:rw \
+  --mount "type=bind,src=$ML_REPO,dst=/ml,readonly" \
+  --mount "type=bind,src=$ML_OUTPUT_ROOT,dst=/outputs" \
   "${input_mounts[@]}" \
   -e PERCEPTION_CKPT_ROOT=/ckpt \
   -e ML_OUTPUT_ROOT=/outputs \

@@ -6,7 +6,7 @@
 
 [B2-5C 가중치](../../../models/perception/b2-5c-30m-20261221/checkpoint.pt)와 [B2-GP22 가중치](../../../models/review/b2-gp22-30m-20261221/primary/joint_gp.npz)를 함께 쓴다. 원장에 기록된 `B1-C5`는 B2다. 26,001장으로 학습했던 이전 `B1-5C`와 구분한다. [기본 ROS 배포](../../../models/online/current.json)는 기존 GP3와 GP22를 유지한다.
 
-[개발 환경](../../../docs/guides/개발환경.md)에서 Docker와 GPU 이미지를 준비하고 저장소 루트에서 실행한다. [실행 스크립트](worker.sh)는 기본적으로 로컬의 `ml-perception:rtx50-cu128` 이미지를 사용한다. 다른 로컬 이미지는 `B2_GPU_IMAGE`로 지정한다.
+[개발 환경](../../../docs/guides/개발환경.md)에서 Docker와 GPU 이미지를 준비하고 아래 예시는 저장소 루트에서 실행한다. 다른 폴더에서 스크립트를 호출해도 저장소와 기본 정책은 스크립트 위치에서 찾는다. [실행 스크립트](worker.sh)는 기본적으로 로컬의 `ml-perception:rtx50-cu128` 이미지를 사용한다. 다른 로컬 이미지는 `B2_GPU_IMAGE`로 지정한다.
 
 ```bash
 git submodule update --init third_party/TwinLiteNetPlus

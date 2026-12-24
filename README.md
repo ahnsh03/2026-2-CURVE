@@ -38,10 +38,11 @@ CURVE는 아직 라벨을 붙이지 않은 주행 영상에서 **모델이 차�
 
 기본 모니터는 **B-ASMC / 20K-NEW / CUM / GP-R3**와 **GP22**를 사용합니다. B-ASMC는 ASMC 경진대회에서 학습한 TwinLiteNet+ Medium v6의 EMA 가중치입니다. 위 표의 30 m 결과는 B0에서 출발한 별도 실험입니다. [모델명과 실험별 가중치](docs/experiments/study-index/README.md)
 
-[개발 환경](docs/guides/개발환경.md)과 [MORAI 카메라 및 녹화 설정](docs/guides/온라인_녹화_실행.md)을 준비한 뒤 저장소 루트에서 실행합니다. RTX 40 시리즈는 아래 명령의 `rtx50`을 `rtx40`으로 바꿉니다.
+[개발 환경](docs/guides/개발환경.md)과 [MORAI 카메라 및 녹화 설정](docs/guides/온라인_녹화_실행.md)을 준비한 뒤 저장소 루트에서 실행합니다. `config/local.env`에서 GPU 프로필을 `rtx40` 또는 `rtx50`으로 지정합니다.
 
 ```bash
-docker compose --env-file config/local.env -f docker/compose.online.yaml --profile rtx50 --profile ros up -d
+./scripts/curve_online.sh check
+./scripts/curve_online.sh up
 docker exec -it data-flywheel-monitor bash
 ```
 
@@ -52,6 +53,8 @@ roslaunch ml_quality_monitor online.launch
 ```
 
 브라우저에서 [모니터](http://localhost:8765)를 열면 차선 예측, 예상 IoU와 15초 추세, 실제 클립 저장 상태를 확인할 수 있습니다. **D** 키로 [상세 진단](docs/project-page/monitor.md)을 전환합니다. 운전자가 직접 차량을 조작하며, 관찰기는 제어 명령을 보내지 않습니다. 저장한 클립은 검수 후 별도로 학습 데이터에 편입합니다.
+
+관찰기를 종료하려면 실행한 터미널에서 **Ctrl+C**를 누릅니다. 호스트에서 `./scripts/curve_online.sh status`로 상태를 확인하고 `./scripts/curve_online.sh stop`으로 두 컨테이너를 중지할 수 있습니다. 저장한 클립과 컨테이너는 그대로 남습니다.
 
 ## B2 시연용 베이스라인
 
